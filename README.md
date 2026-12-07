@@ -34,7 +34,9 @@ Comandi utili: `npm test` (test dell'interfaccia), `npm run build`, `npm run lin
    select private.nomina_ruolo('tua@email.it', 'don');
    ```
    Da lì in poi i ruoli si assegnano dalla pagina *Ruoli e persone*.
-6. **Cloudflare Pages**: collega il repository, cartella `web`, comando `npm run build`, output `dist`, e le variabili `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY`.
+6. **GitHub Pages**: il workflow `.github/workflows/pubblica.yml` pubblica il sito a ogni modifica su `main`. In *Settings → Pages* scegli *Source: GitHub Actions*. GitHub Pages gratuito richiede un repository pubblico.
+7. **Dominio** (Register): in *Settings → Pages → Custom domain* inserisci il dominio, crea su Register il record DNS indicato da GitHub e imposta la variabile del repository `PAGES_BASE` a `/`.
+8. Su Supabase, *Authentication → URL Configuration*: *Site URL* = indirizzo del sito.
 
 ## Sicurezza dei dati
 

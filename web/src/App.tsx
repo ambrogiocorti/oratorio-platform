@@ -53,7 +53,7 @@ function Rotte() {
 export default function App() {
   if (!supabase) return <Configura />
   return (
-    <BrowserRouter>
+    <BrowserRouter basename={import.meta.env.BASE_URL.replace(/\/$/, '')}>
       <ProviderSessione>
         <Rotte />
       </ProviderSessione>

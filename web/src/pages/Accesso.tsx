@@ -20,7 +20,7 @@ export function Accesso() {
     setErrore(null)
     const { error } = await supabase!.auth.signInWithOAuth({
       provider: 'google',
-      options: { redirectTo: window.location.origin },
+      options: { redirectTo: window.location.origin + import.meta.env.BASE_URL },
     })
     if (error) setErrore(traduciErrore(error.message))
   }
@@ -38,13 +38,13 @@ export function Accesso() {
         const { data, error } = await supabase!.auth.signUp({
           email,
           password,
-          options: { data: { nome, cognome }, emailRedirectTo: window.location.origin },
+          options: { data: { nome, cognome }, emailRedirectTo: window.location.origin + import.meta.env.BASE_URL },
         })
         if (error) throw error
         if (!data.session) setMessaggio('Ti abbiamo mandato una email: apri il link per confermare l’indirizzo.')
       } else {
         const { error } = await supabase!.auth.resetPasswordForEmail(email, {
-          redirectTo: `${window.location.origin}/nuova-password`,
+          redirectTo: `${window.location.origin}${import.meta.env.BASE_URL}nuova-password`,
         })
         if (error) throw error
         setMessaggio('Se l’indirizzo è registrato, riceverai una email per scegliere una nuova password.')

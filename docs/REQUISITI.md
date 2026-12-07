@@ -110,7 +110,7 @@ Login: email + password oppure Google. Un account famiglia può avere più genit
 | Parte | Scelta | Perché |
 |---|---|---|
 | Frontend | **React + Vite + TypeScript**, PWA, Tailwind | App statica installabile, nessun server da pagare; Ambrogio conosce già l'ecosistema web |
-| Hosting | **Cloudflare Pages** | Siti statici con richieste e banda illimitate nel piano gratuito, uso non personale consentito (Vercel Hobby lo vieta) |
+| Hosting | **GitHub Pages** (già usato da Ambrogio) + dominio su Register | Gratuito per repository pubblici, pubblicazione automatica da GitHub Actions |
 | Database, login, file, realtime | **Supabase** (già usato per OEClassifica) | Postgres con Row Level Security, login email/Google, storage, realtime |
 | Logica lato server | Supabase Edge Functions | Webhook di Stripe/Satispay, ricevute PDF, assegnazione automatica |
 | Email | Resend (piano gratuito) o SMTP della parrocchia | Supabase da solo invia pochissime email l'ora |
@@ -127,7 +127,7 @@ Login: email + password oppure Google. Un account famiglia può avere più genit
 | Supabase Realtime | 200 connessioni contemporanee | Basso: la classifica la vedono solo i capi fascia | Realtime riservato ai capi fascia |
 | Supabase inattività | Progetto sospeso dopo 1 settimana senza attività | Medio fuori stagione | Ping automatico settimanale da GitHub Actions |
 | Supabase backup | Non inclusi | **Alto** | Dump notturno cifrato con GitHub Actions |
-| Cloudflare Pages | Sito statico illimitato | Nessuno | — |
+| GitHub Pages | 100 GB/mese di banda, 1 GB di sito | Nessuno per un'app statica | — |
 | Pagamenti | Stripe/Satispay hanno commissioni per transazione | Non sono costi della piattaforma | Da decidere chi le sostiene; contanti/bonifico restano gratuiti |
 
 ## 9. Milestone (8 dicembre 2026 → 28 febbraio 2027)
