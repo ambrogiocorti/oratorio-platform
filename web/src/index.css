@@ -1,0 +1,76 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/figtree';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * Colori dell'oratorio: arrivano dal database (oratori.colore_*) e vengono
+ * scritti su :root da applicaColori(). Questi sono i valori di partenza,
+ * presi dal logo dell'Oratorio Sacer.
+ */
+:root {
+  --brand: #1e3a8a;
+  --accent: #b3141c;
+  --soft: #a8d8ea;
+
+  --bg: #f7f8fb;
+  --surface: #ffffff;
+  --surface-2: #f0f2f7;
+  --line: #e2e6ee;
+  --ink: #141a2b;
+  --ink-2: #4a5470;
+  --ink-3: #7b849c;
+  /* colore principale come testo/accento leggibile sul fondo */
+  --brand-ink: var(--brand);
+  --brand-tint: color-mix(in oklab, var(--brand) 9%, var(--surface));
+  color-scheme: light;
+}
+
+.dark {
+  --bg: #0d1220;
+  --surface: #151b2d;
+  --surface-2: #1c2338;
+  --line: #2a3350;
+  --ink: #eef1f8;
+  --ink-2: #b4bcd2;
+  --ink-3: #7e88a5;
+  /* il navy su fondo scuro non si legge: si schiarisce verso l'azzurro */
+  --brand-ink: color-mix(in oklab, var(--brand) 35%, var(--soft));
+  --brand-tint: color-mix(in oklab, var(--brand) 30%, var(--surface));
+  color-scheme: dark;
+}
+
+@theme inline {
+  --font-sans: 'Figtree Variable', ui-sans-serif, system-ui, sans-serif;
+  --color-brand: var(--brand);
+  --color-brand-ink: var(--brand-ink);
+  --color-brand-tint: var(--brand-tint);
+  --color-accent: var(--accent);
+  --color-soft: var(--soft);
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-feature-settings: 'ss01', 'tnum';
+  -webkit-font-smoothing: antialiased;
+}
+
+:focus-visible {
+  outline: 2px solid var(--brand-ink);
+  outline-offset: 2px;
+}
