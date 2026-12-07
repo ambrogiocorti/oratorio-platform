@@ -27,6 +27,13 @@ insert into tribu_animatori (tribu_id, settimana_id, profilo_id, incarico)
   values (:'tr', :'s1', '00000000-0000-0000-0000-0000000000b1', 'capo tribù');
 reset role;
 
+select pg_temp.come('00000000-0000-0000-0000-0000000000c0');
+select pg_temp.verifica((select count(*) = 0 from contatti), 'coordinatore: non vede i telefoni dei genitori');
+reset role;
+select pg_temp.come('00000000-0000-0000-0000-00000000005e');
+select pg_temp.verifica((select count(*) > 0 from contatti), 'segreteria: vede i contatti');
+reset role;
+
 -- ---------- genitore: vede la tribù del figlio ----------
 select pg_temp.come('00000000-0000-0000-0000-0000000000f1');
 select pg_temp.verifica((select t.nome = 'Apache' from tribu_ragazzi tr join tribu t on t.id = tr.tribu_id), 'genitore: vede la tribù del figlio');

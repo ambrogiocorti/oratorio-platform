@@ -196,3 +196,9 @@ create policy profili_leggi_tribu on public.profili for select to authenticated
   using (oratorio_id = (select private.mio_oratorio()) and (select private.ha_permesso('tribu.gestisci')));
 
 revoke all on all tables in schema public from anon;
+
+-- Telefoni ed email dei genitori: solo a chi gestisce le iscrizioni (segreteria e don),
+-- non a tutti quelli che vedono l'anagrafica (es. coordinatori).
+drop policy contatti_leggi on public.contatti;
+create policy contatti_leggi on public.contatti for select to authenticated
+  using ((select private.e_mia_famiglia(famiglia_id)) or (select private.ha_permesso('iscrizioni.gestisci')));

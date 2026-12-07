@@ -76,16 +76,16 @@ export function Layout() {
   )
 
   return (
-    <div className="min-h-dvh lg:grid lg:grid-cols-[260px_1fr]">
+    <div className="min-h-dvh lg:grid lg:grid-cols-[260px_1fr] print:block">
       {/* barra laterale desktop */}
-      <aside className="sticky top-0 hidden h-dvh flex-col gap-6 border-r border-line bg-surface px-4 py-5 lg:flex">
+      <aside className="print:hidden sticky top-0 hidden h-dvh flex-col gap-6 border-r border-line bg-surface px-4 py-5 lg:flex">
         <Marchio />
         {navigazione}
         {piede}
       </aside>
 
       {/* barra superiore mobile */}
-      <header className="sticky top-0 z-20 flex items-center justify-between border-b border-line bg-surface/90 px-4 py-3 backdrop-blur lg:hidden">
+      <header className="print:hidden sticky top-0 z-20 flex items-center justify-between border-b border-line bg-surface/90 px-4 py-3 backdrop-blur lg:hidden">
         <Marchio />
         <button
           onClick={() => setAperto(true)}
@@ -116,7 +116,7 @@ export function Layout() {
         </div>
       )}
 
-      <main className="mx-auto w-full max-w-5xl px-4 py-6 sm:px-8 sm:py-10">
+      <main className="mx-auto w-full max-w-5xl px-4 py-6 sm:px-8 sm:py-10 print:max-w-none print:p-0">
         <Outlet />
       </main>
     </div>
