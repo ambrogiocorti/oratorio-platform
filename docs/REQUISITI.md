@@ -79,7 +79,7 @@ Login: email + password oppure Google. Un account famiglia può avere più genit
 ### 4.7 Classifica live
 - Integrazione (non embed) dell'attuale **OEClassifica / vincioe.it**: stesse funzioni (inserimento punti per fascia/tribù/sottogruppo, classifica generale, giornaliera, settimanale, storico, grafici), con lo stile del nuovo sito.
 - Punti modificabili **solo dal capo fascia di quella settimana**; tracciabilità di chi inserisce.
-- Pagina pubblica della classifica in sola lettura.
+- Classifica **non pubblica**: la vedono solo i capi fascia (oltre a don e coordinatori), che la comunicano a voce ai ragazzi. Genitori e animatori non vi accedono.
 
 ### 4.8 Animatori
 - Modulo di candidatura separato sulla piattaforma (dati, disponibilità settimane, competenze, taglia maglietta, autorizzazione dei genitori se minorenni).
@@ -124,7 +124,7 @@ Login: email + password oppure Google. Un account famiglia può avere più genit
 | Supabase Storage | 1 GB | Medio se carichiamo foto e allegati | Immagini compresse, PDF leggeri, foto su Google Drive dell'oratorio |
 | Supabase egress | 5 GB/mese (+5 GB in cache) | Basso | Paginazione, cache |
 | Supabase utenti attivi | 50.000/mese | Nessuno | — |
-| Supabase Realtime | 200 connessioni contemporanee | **Medio**: classifica pubblica guardata da tanti genitori | Realtime solo per lo staff; la classifica pubblica si aggiorna ogni 15–30 s da una copia in cache |
+| Supabase Realtime | 200 connessioni contemporanee | Basso: la classifica la vedono solo capi fascia, don e coordinatori | Realtime riservato allo staff che ne ha bisogno |
 | Supabase inattività | Progetto sospeso dopo 1 settimana senza attività | Medio fuori stagione | Ping automatico settimanale da GitHub Actions |
 | Supabase backup | Non inclusi | **Alto** | Dump notturno cifrato con GitHub Actions |
 | Cloudflare Pages | Sito statico illimitato | Nessuno | — |
