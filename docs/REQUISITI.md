@@ -24,7 +24,7 @@ Per ora un solo oratorio; il modello dati prevede comunque un `oratorio_id` su o
 
 | Ruolo | Cosa fa |
 |---|---|
-| **Don** | Tutto. Configura anno, settimane, prezzi, tribù, regole. Vede dati sanitari. |
+| **Don** | Tutto tranne la classifica (riservata ai capi fascia). Configura anno, settimane, prezzi, tribù, regole. Vede dati sanitari. |
 | **Coordinatori** | Configurano tribù, assegnazioni, ruoli animatori. Non vedono dati sanitari. |
 | **Segreteria** | Conferma iscrizioni, incassi, ricevute, magliette, gruppi di catechismo. Vede dati sanitari. |
 | **Animatori** | Vedono la propria tribù della settimana (solo nome, foto, fascia; niente dati sanitari). Molti sono minorenni. |
@@ -79,7 +79,7 @@ Login: email + password oppure Google. Un account famiglia può avere più genit
 ### 4.7 Classifica live
 - Integrazione (non embed) dell'attuale **OEClassifica / vincioe.it**: stesse funzioni (inserimento punti per fascia/tribù/sottogruppo, classifica generale, giornaliera, settimanale, storico, grafici), con lo stile del nuovo sito.
 - Punti modificabili **solo dal capo fascia di quella settimana**; tracciabilità di chi inserisce.
-- Classifica **non pubblica**: la vedono solo i capi fascia (oltre a don e coordinatori), che la comunicano a voce ai ragazzi. Genitori e animatori non vi accedono.
+- Classifica **non pubblica**: la vedono **solo i capi fascia** (nemmeno don, coordinatori, animatori o genitori), che la comunicano a voce ai ragazzi.
 
 ### 4.8 Animatori
 - Modulo di candidatura separato sulla piattaforma (dati, disponibilità settimane, competenze, taglia maglietta, autorizzazione dei genitori se minorenni).
@@ -124,7 +124,7 @@ Login: email + password oppure Google. Un account famiglia può avere più genit
 | Supabase Storage | 1 GB | Medio se carichiamo foto e allegati | Immagini compresse, PDF leggeri, foto su Google Drive dell'oratorio |
 | Supabase egress | 5 GB/mese (+5 GB in cache) | Basso | Paginazione, cache |
 | Supabase utenti attivi | 50.000/mese | Nessuno | — |
-| Supabase Realtime | 200 connessioni contemporanee | Basso: la classifica la vedono solo capi fascia, don e coordinatori | Realtime riservato allo staff che ne ha bisogno |
+| Supabase Realtime | 200 connessioni contemporanee | Basso: la classifica la vedono solo i capi fascia | Realtime riservato ai capi fascia |
 | Supabase inattività | Progetto sospeso dopo 1 settimana senza attività | Medio fuori stagione | Ping automatico settimanale da GitHub Actions |
 | Supabase backup | Non inclusi | **Alto** | Dump notturno cifrato con GitHub Actions |
 | Cloudflare Pages | Sito statico illimitato | Nessuno | — |
