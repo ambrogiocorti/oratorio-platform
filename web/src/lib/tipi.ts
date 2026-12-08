@@ -1,3 +1,4 @@
+import type { Campo, Risposte } from './moduli'
 /** Tipi delle righe del database usati dall'interfaccia. */
 
 export type StatoEdizione = 'bozza' | 'aperta' | 'chiusa'
@@ -278,9 +279,11 @@ export type AmbitoModulo = 'estate' | 'catechismo' | 'generale'
 export type Modulo = {
   id: string; oratorio_id: string; titolo: string; testo: string; ambito: AmbitoModulo
   obbligatorio: boolean; attivo: boolean; versione: number; created_at: string
+  campi: Campo[]
 }
 export type FirmaModulo = {
   id: string; modulo_id: string; ragazzo_id: string; versione: number; titolo_firmato: string; testo_firmato: string
   firmatario_nome: string; firmatario_profilo: string | null; modo: 'online' | 'carta'; registrata_da: string | null
   firmata_at: string; revocata_at: string | null
+  campi_firmati: Campo[] | null; risposte: Risposte | null
 }

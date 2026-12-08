@@ -1,16 +1,20 @@
-import { Download, FileSignature, FileText, Pencil, PenLine, Plus, Search } from 'lucide-react'
+import { ArrowLeft, Download, FilePlus2, FileSignature, FileText, ListChecks, Pencil, PenLine, Plus, Search } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { Link, useParams } from 'react-router'
-import { AreaTesto, Avviso, Bottone, Caricamento, Campo, Etichetta, Modale, Scheda, Selezione, Spunta, Tabella, Titolo, Vuoto } from '../components/ui'
+import { CampiModulo } from '../components/CampiModulo'
+import { EditorModulo } from '../components/EditorModulo'
+import { Avviso, Bottone, Caricamento, Campo, Etichetta, Modale, Scheda, Spunta, Tabella, Titolo, Vuoto } from '../components/ui'
 import { aCSV, scaricaCSV } from '../lib/csv'
 import { ok, useCarica } from '../lib/dati'
 import { traduciErrore } from '../lib/errori'
 import { caricaEstate } from '../lib/estate'
 import { dataLunga, nomeClasse, oggiISO, ora } from '../lib/formato'
-import { statoModuli } from '../lib/moduli'
+import { domandeMancanti, MODELLI_MODULO, nuovoCampo, statoModuli, testoRisposta, type Campo as CampoModulo, type Risposte } from '../lib/moduli'
 import { useSessione } from '../lib/sessione'
 import { supabase } from '../lib/supabase'
 import type { AmbitoModulo, FirmaModulo, Modulo, Ragazzo } from '../lib/tipi'
+
+type ModuloInModifica = Partial<Modulo> & { campi: CampoModulo[] }
 
 const AMBITI: Record<AmbitoModulo, string> = { estate: 'Oratorio estivo', catechismo: 'Catechismo', generale: 'Per tutti' }
 
@@ -40,13 +44,33 @@ async function caricaGestione() {
 export function GestioneModuli() {
   const { oratorio } = useSessione()
   const { dati, errore, ricarica } = useCarica(caricaGestione, [])
-  const [modifica, setModifica] = useState<Partial<Modulo> | null>(null)
+  const [modifica, setModifica] = useState<ModuloInModifica | null>(null)
+  const [scegli, setScegli] = useState(false)
+  const [risposteDi, setRisposteDi] = useState<Modulo | null>(null)
+  const [erroreSalva, setErroreSalva] = useState<string | null>(null)
   const [cartaPer, setCartaPer] = useState<{ ragazzo: Iscritto['ragazzo']; modulo: Modulo } | null>(null)
   const [cerca, setCerca] = useState('')
   const [soloMancanti, setSoloMancanti] = useState(true)
   const [erroreAz, setErroreAz] = useState<string | null>(null)
   if (errore) return <Avviso tipo="errore">{errore}</Avviso>
   if (!dati) return <Caricamento />
+
+  if (modifica) {
+    return (
+      <EditorModulo key={modifica.id ?? 'nuovo'} modulo={modifica} errore={erroreSalva}
+        firmeEsistenti={modifica.id ? dati.firme.filter((f) => f.modulo_id === modifica.id).length : 0}
+        onAnnulla={() => { setModifica(null); setErroreSalva(null) }}
+        onSalva={async (m) => {
+          const riga = { oratorio_id: oratorio!.id, titolo: m.titolo?.trim(), testo: m.testo?.trim() ?? '', ambito: m.ambito, obbligatorio: m.obbligatorio ?? false, attivo: m.attivo ?? true, campi: m.campi }
+          const { error } = m.id ? await supabase!.from('moduli').update(riga).eq('id', m.id) : await supabase!.from('moduli').insert(riga)
+          if (error) return setErroreSalva(traduciErrore(error.message))
+          setErroreSalva(null)
+          setModifica(null)
+          await ricarica()
+        }} />
+    )
+  }
+  if (risposteDi) return <RisposteModulo modulo={risposteDi} onIndietro={() => setRisposteDi(null)} />
 
   const daFirmare = dati.moduli.filter((m) => m.attivo && m.ambito !== 'catechismo')
   const righe = dati.iscritti
@@ -85,12 +109,12 @@ export function GestioneModuli() {
 
       <div className="mb-3 flex items-center justify-between">
         <h2 className="text-lg font-bold">Modelli</h2>
-        <Bottone onClick={() => setModifica({ oratorio_id: oratorio!.id, ambito: 'estate', obbligatorio: true, attivo: true })}>
+        <Bottone onClick={() => setScegli(true)}>
           <Plus className="h-4 w-4" /> Nuovo modulo
         </Bottone>
       </div>
       {dati.moduli.length === 0 ? (
-        <Vuoto titolo="Nessun modulo">Esempi: patto educativo, autorizzazione alle uscite, regolamento della piscina.</Vuoto>
+        <Vuoto titolo="Nessun modulo">Crea il primo: puoi partire da un modello pronto (privacy, iscrizione all’oratorio estivo, catechismo) e modificarlo come in Google Moduli.</Vuoto>
       ) : (
         <ul className="mb-8 grid gap-3 sm:grid-cols-2">
           {dati.moduli.map((m) => (
@@ -104,9 +128,16 @@ export function GestioneModuli() {
                       {m.obbligatorio && <Etichetta tono="attesa">Obbligatorio</Etichetta>}
                       {!m.attivo && <Etichetta>Disattivato</Etichetta>}
                       <Etichetta>Versione {m.versione}</Etichetta>
+                      <Etichetta>{m.campi.filter((c) => c.tipo !== 'titolo').length} domande</Etichetta>
                     </div>
                   </div>
-                  <Bottone variante="testo" onClick={() => setModifica(m)} aria-label="Modifica"><Pencil className="h-4 w-4" /></Bottone>
+                  <Bottone variante="testo" onClick={() => setModifica({ ...m, campi: m.campi ?? [] })} aria-label="Modifica"><Pencil className="h-4 w-4" /></Bottone>
+                </div>
+                <div className="mt-3 flex gap-2 border-t border-line pt-3 text-sm">
+                  <Bottone variante="testo" className="h-8 text-sm" onClick={() => setModifica({ ...m, campi: m.campi ?? [] })}><Pencil className="h-4 w-4" /> Modifica</Bottone>
+                  <Bottone variante="testo" className="h-8 text-sm" onClick={() => setRisposteDi(m)}>
+                    <ListChecks className="h-4 w-4" /> Risposte ({dati.firme.filter((f) => f.modulo_id === m.id).length})
+                  </Bottone>
                 </div>
               </Scheda>
             </li>
@@ -156,7 +187,25 @@ export function GestioneModuli() {
         </>
       )}
 
-      <ModaleModulo modulo={modifica} onChiudi={() => setModifica(null)} onSalvato={ricarica} />
+      <Modale titolo="Nuovo modulo" aperta={scegli} onChiudi={() => setScegli(false)} larga>
+        <p className="mb-4 text-sm text-ink-2">Parti da un modulo vuoto o da un modello già pronto: poi puoi cambiare tutto.</p>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <button type="button" className="rounded-xl border-2 border-dashed border-line p-4 text-left hover:border-brand-ink"
+            onClick={() => { setScegli(false); setModifica({ oratorio_id: oratorio!.id, titolo: '', testo: '', ambito: 'estate', obbligatorio: true, attivo: true, campi: [nuovoCampo('breve')] }) }}>
+            <FilePlus2 className="mb-2 h-6 w-6 text-brand-ink" />
+            <div className="font-semibold">Modulo vuoto</div>
+            <div className="text-sm text-ink-3">Scrivi tu titolo, testo e domande.</div>
+          </button>
+          {MODELLI_MODULO.map((t) => (
+            <button key={t.nome} type="button" className="rounded-xl border border-line p-4 text-left hover:border-brand-ink"
+              onClick={() => { setScegli(false); setModifica({ oratorio_id: oratorio!.id, titolo: t.titolo, testo: t.testo, ambito: t.ambito, obbligatorio: true, attivo: true, campi: t.campi.map((c) => ({ ...nuovoCampo(c.tipo), ...c })) }) }}>
+              <FileText className="mb-2 h-6 w-6 text-brand-ink" />
+              <div className="font-semibold">{t.nome}</div>
+              <div className="text-sm text-ink-3">{AMBITI[t.ambito]} · {t.campi.filter((c) => c.tipo !== 'titolo').length} domande</div>
+            </button>
+          ))}
+        </div>
+      </Modale>
       {cartaPer && (
         <ModaleFirma titolo={`Firma su carta: ${cartaPer.ragazzo.nome} ${cartaPer.ragazzo.cognome}`} modulo={cartaPer.modulo} ragazzoId={cartaPer.ragazzo.id}
           modo="carta" onChiudi={() => setCartaPer(null)} onFirmato={async () => { setCartaPer(null); await ricarica() }} />
@@ -165,37 +214,44 @@ export function GestioneModuli() {
   )
 }
 
-function ModaleModulo({ modulo, onChiudi, onSalvato }: { modulo: Partial<Modulo> | null; onChiudi: () => void; onSalvato: () => Promise<void> }) {
-  const [m, setM] = useState(modulo)
-  const [visto, setVisto] = useState(modulo)
-  const [errore, setErrore] = useState<string | null>(null)
-  if (visto !== modulo) { setVisto(modulo); setM(modulo); setErrore(null) }
-  if (!m) return null
-  async function salva(e: FormEvent) {
-    e.preventDefault()
-    const riga = { oratorio_id: m!.oratorio_id, titolo: m!.titolo?.trim(), testo: m!.testo?.trim(), ambito: m!.ambito, obbligatorio: m!.obbligatorio ?? false, attivo: m!.attivo ?? true }
-    const { error } = m!.id ? await supabase!.from('moduli').update(riga).eq('id', m!.id) : await supabase!.from('moduli').insert(riga)
-    if (error) return setErrore(traduciErrore(error.message))
-    onChiudi()
-    await onSalvato()
+type FirmaConRagazzo = FirmaModulo & { ragazzo: Pick<Ragazzo, 'nome' | 'cognome'> }
+
+/** Tutte le risposte a un modulo, come il foglio risposte di Google Moduli. */
+function RisposteModulo({ modulo, onIndietro }: { modulo: Modulo; onIndietro: () => void }) {
+  const { dati, errore } = useCarica(async () => ok(await supabase!.from('moduli_firme').select('*, ragazzo:ragazzi(nome, cognome)')
+    .eq('modulo_id', modulo.id).is('revocata_at', null).order('firmata_at', { ascending: false })) as FirmaConRagazzo[], [modulo.id])
+  const domande = modulo.campi.filter((c) => c.tipo !== 'titolo')
+  // la domanda può non esistere più nella versione attuale: si usa quella firmata
+  const valore = (f: FirmaConRagazzo, c: CampoModulo) => testoRisposta((f.campi_firmati ?? []).find((x) => x.id === c.id) ?? c, f.risposte?.[c.id])
+  function esporta() {
+    scaricaCSV(`risposte-${modulo.titolo.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${oggiISO()}.csv`, aCSV(
+      ['Cognome', 'Nome', 'Firmato da', 'Modo', 'Data', 'Versione', ...domande.map((c) => c.etichetta)],
+      (dati ?? []).map((f) => [f.ragazzo.cognome, f.ragazzo.nome, f.firmatario_nome, f.modo, f.firmata_at.slice(0, 10), String(f.versione), ...domande.map((c) => valore(f, c))]),
+    ))
   }
-  const testoCambiato = !!modulo?.id && (m.testo !== modulo.testo || m.titolo !== modulo.titolo)
   return (
-    <Modale titolo={m.id ? 'Modifica modulo' : 'Nuovo modulo'} aperta onChiudi={onChiudi} larga>
-      <form onSubmit={salva} className="grid gap-4 sm:grid-cols-2">
-        <Campo id="mt" etichetta="Titolo" required className="sm:col-span-2" value={m.titolo ?? ''} onChange={(e) => setM({ ...m, titolo: e.target.value })} />
-        <AreaTesto id="mx" etichetta="Testo da firmare" required rows={10} className="sm:col-span-2" value={m.testo ?? ''} onChange={(e) => setM({ ...m, testo: e.target.value })} />
-        <Selezione id="ma" etichetta="Per" value={m.ambito} opzioni={Object.entries(AMBITI).map(([valore, etichetta]) => ({ valore, etichetta }))}
-          onChange={(e) => setM({ ...m, ambito: e.target.value as AmbitoModulo })} />
-        <div className="flex flex-col justify-end gap-2">
-          <Spunta id="mob" etichetta="Obbligatorio" checked={m.obbligatorio ?? false} onChange={(v) => setM({ ...m, obbligatorio: v })} />
-          <Spunta id="mat" etichetta="Attivo" checked={m.attivo ?? true} onChange={(v) => setM({ ...m, attivo: v })} />
-        </div>
-        {testoCambiato && <div className="sm:col-span-2"><Avviso>Cambiando il testo nasce una nuova versione: chi ha firmato la precedente dovrà firmare di nuovo.</Avviso></div>}
-        {errore && <div className="sm:col-span-2"><Avviso tipo="errore">{errore}</Avviso></div>}
-        <div className="flex justify-end sm:col-span-2"><Bottone type="submit">Salva</Bottone></div>
-      </form>
-    </Modale>
+    <>
+      <Bottone variante="testo" className="mb-2" onClick={onIndietro}><ArrowLeft className="h-4 w-4" /> Moduli</Bottone>
+      <Titolo sotto="Le risposte date dalle famiglie firmando online. Le firme su carta non hanno risposte: sono sul foglio in segreteria.">Risposte: {modulo.titolo}</Titolo>
+      {errore && <Avviso tipo="errore">{errore}</Avviso>}
+      {!dati ? <Caricamento /> : dati.length === 0 ? <Vuoto titolo="Ancora nessuna firma" /> : (
+        <>
+          <div className="mb-3 flex justify-end"><Bottone variante="secondario" onClick={esporta}><Download className="h-4 w-4" /> Scarica CSV (Excel)</Bottone></div>
+          <Tabella>
+            <thead><tr><th>Ragazzo</th><th>Firma</th>{domande.map((c) => <th key={c.id}>{c.etichetta}</th>)}</tr></thead>
+            <tbody>
+              {dati.map((f) => (
+                <tr key={f.id}>
+                  <td className="font-semibold"><Link to={`/modulo/${f.id}`} className="hover:underline">{f.ragazzo.cognome} {f.ragazzo.nome}</Link></td>
+                  <td className="text-sm">{f.firmatario_nome}<div className="text-xs text-ink-3">{f.modo === 'online' ? 'Online' : 'Carta'} · {f.firmata_at.slice(0, 10)}{f.versione !== modulo.versione ? ` · v${f.versione}` : ''}</div></td>
+                  {domande.map((c) => <td key={c.id} className="text-sm">{f.modo === 'carta' ? <span className="text-ink-3">sul foglio</span> : valore(f, c)}</td>)}
+                </tr>
+              ))}
+            </tbody>
+          </Tabella>
+        </>
+      )}
+    </>
   )
 }
 
@@ -205,20 +261,28 @@ function ModaleFirma({ titolo, modulo, ragazzoId, modo, nomeIniziale = '', onChi
 }) {
   const [nome, setNome] = useState(nomeIniziale)
   const [letto, setLetto] = useState(modo === 'carta')
+  const [risposte, setRisposte] = useState<Risposte>({})
+  const [mancanti, setMancanti] = useState<string[]>([])
   const [errore, setErrore] = useState<string | null>(null)
+  const campi = modo === 'online' ? modulo.campi ?? [] : []
   async function firma(e: FormEvent) {
     e.preventDefault()
-    const { error } = await supabase!.from('moduli_firme').insert({ modulo_id: modulo.id, ragazzo_id: ragazzoId, firmatario_nome: nome.trim(), modo })
+    const m = domandeMancanti(campi, risposte).map((c) => c.id)
+    setMancanti(m)
+    if (m.length) return setErrore(`Mancano ${m.length === 1 ? '1 risposta obbligatoria' : `${m.length} risposte obbligatorie`} (evidenziate in rosso).`)
+    const { error } = await supabase!.from('moduli_firme').insert({ modulo_id: modulo.id, ragazzo_id: ragazzoId, firmatario_nome: nome.trim(), modo, ...(modo === 'online' ? { risposte } : {}) })
     if (error) return setErrore(traduciErrore(error.message))
     await onFirmato()
   }
   return (
     <Modale titolo={titolo} aperta onChiudi={onChiudi} larga>
       <form onSubmit={firma} className="flex flex-col gap-4">
-        <div className="max-h-[45dvh] overflow-y-auto rounded-lg border border-line bg-surface-2/50 p-4">
-          <h3 className="mb-2 font-bold">{modulo.titolo}</h3>
-          <p className="whitespace-pre-line text-sm leading-relaxed">{modulo.testo}</p>
+        <div className="rounded-lg border-t-8 border-brand-ink bg-surface-2/50 p-4">
+          <h3 className="font-bold">{modulo.titolo}</h3>
+          {modulo.testo && <p className="mt-2 max-h-[35dvh] overflow-y-auto whitespace-pre-line text-sm leading-relaxed">{modulo.testo}</p>}
         </div>
+        {campi.length > 0 && <CampiModulo campi={campi} risposte={risposte} mancanti={mancanti} onChange={(r) => { setRisposte(r); if (mancanti.length) setMancanti(domandeMancanti(campi, r).map((c) => c.id)) }} />}
+        {modo === 'carta' && (modulo.campi ?? []).some((c) => c.tipo !== 'titolo') && <Avviso>Le risposte alle domande restano sul foglio firmato.</Avviso>}
         <Campo id="fn" etichetta={modo === 'carta' ? 'Nome di chi ha firmato il foglio' : 'Nome e cognome del genitore che firma'} required value={nome} onChange={(e) => setNome(e.target.value)} />
         {modo === 'online' && (
           <Spunta id="fl" etichetta="Ho letto il modulo e lo accetto" descrizione="Vale come firma: riceverai una copia da conservare." checked={letto} onChange={setLetto} />
@@ -322,7 +386,10 @@ export function CopiaModulo() {
       </div>
       <h1 className="mt-8 text-2xl font-bold">{f.titolo_firmato}</h1>
       <p className="mt-1 text-sm">Per: <b>{f.ragazzo.nome} {f.ragazzo.cognome}</b>, nato/a il {dataLunga(f.ragazzo.data_nascita)}</p>
-      <div className="mt-6 whitespace-pre-line leading-relaxed">{f.testo_firmato}</div>
+      {f.testo_firmato && <div className="mt-6 whitespace-pre-line leading-relaxed">{f.testo_firmato}</div>}
+      {f.modo === 'online' && (f.campi_firmati ?? []).length > 0 && (
+        <div className="mt-6"><CampiModulo campi={f.campi_firmati!} risposte={f.risposte ?? {}} solaLettura /></div>
+      )}
       <div className="mt-10 rounded border border-black/40 p-4 text-sm">
         {f.modo === 'online'
           ? <>Firmato online da <b>{f.firmatario_nome}</b> il {dataLunga(f.firmata_at)} alle {ora(f.firmata_at)}, dal proprio account sulla piattaforma dell’oratorio.</>
