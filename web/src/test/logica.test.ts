@@ -269,3 +269,13 @@ describe('moduli', () => {
     expect(statoModuli([m('a', 1)], [f('a', 1, '2027-01-01')], 'r').mancantiObbligatori).toBe(1)
   })
 })
+
+import { riassuntoDomanda } from '../lib/staff'
+
+describe('sondaggi', () => {
+  it('media dei voti, conteggi delle scelte, testi', () => {
+    expect(riassuntoDomanda({ id: 'v', testo: '', tipo: 'voto' }, [{ v: 5 }, { v: 4 }, {}])).toEqual({ tipo: 'voto', risposte: 2, media: 4.5 })
+    expect(riassuntoDomanda({ id: 's', testo: '', tipo: 'scelta', opzioni: ['Sì', 'No'] }, [{ s: 'Sì' }, { s: 'Sì' }])).toEqual({ tipo: 'scelta', risposte: 2, conteggi: { Sì: 2, No: 0 } })
+    expect(riassuntoDomanda({ id: 't', testo: '', tipo: 'testo' }, [{ t: 'Bello' }, { t: '' }])).toEqual({ tipo: 'testo', risposte: 1, testi: ['Bello'] })
+  })
+})

@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import { vociVisibili } from '../lib/menu'
 
-const percorsi = (perm: string[], fam = false) => vociVisibili(new Set(perm), fam).map((v) => v.percorso)
+// le pagine per tutti (smarriti, sondaggi, volontari) e il calendario dello staff si verificano a parte
+const COMUNI = ['/smarriti', '/sondaggi', '/volontario', '/calendario']
+const tutti = (perm: string[], fam = false) => vociVisibili(new Set(perm), fam).map((v) => v.percorso)
+const percorsi = (perm: string[], fam = false) => tutti(perm, fam).filter((p) => !COMUNI.includes(p))
 
 describe('menu per ruolo', () => {
   it('un utente senza famiglia vede la home e la candidatura animatori', () => {
@@ -37,10 +40,10 @@ describe('menu laterale a sezioni', () => {
     const don = ['configurazione.gestisci', 'ruoli.gestisci', 'iscrizioni.gestisci', 'presenze.registra']
     const m = menuRaggruppato(new Set(don), false)
     expect(m.principali.map((v) => v.percorso)).toEqual(['/', '/bacheca'])
-    expect(m.gruppi.map((g) => g.id)).toEqual(['iscrizioni', 'giornata', 'staff', 'impostazioni'])
+    expect(m.gruppi.map((g) => g.id)).toEqual(['comunita', 'iscrizioni', 'giornata', 'staff', 'impostazioni'])
   })
   it('un genitore vede solo il sottomenu famiglia', () => {
-    expect(menuRaggruppato(new Set(), true).gruppi.map((g) => g.id)).toEqual(['famiglia'])
+    expect(menuRaggruppato(new Set(), true).gruppi.map((g) => g.id)).toEqual(['famiglia', 'comunita'])
   })
 })
 
@@ -63,5 +66,19 @@ describe('M5: avvisi', () => {
     expect(percorsi([])).toContain('/bacheca')
     expect(percorsi(['presenze.registra'])).not.toContain('/avvisi')
     expect(percorsi(['avvisi.gestisci'])).toContain('/avvisi')
+  })
+})
+
+describe('M7: vita dell\'oratorio e staff', () => {
+  it('smarriti, sondaggi e volontariato per tutti', () => {
+    expect(tutti([], true)).toEqual(expect.arrayContaining(['/smarriti', '/sondaggi', '/volontario']))
+  })
+  it('il calendario solo a chi è nello staff', () => {
+    expect(tutti([], true)).not.toContain('/calendario')
+    expect(tutti(['presenze.registra'])).toContain('/calendario')
+  })
+  it('le note sugli animatori solo con il permesso apposito', () => {
+    expect(tutti(['animatori.gestisci', 'ruoli.gestisci'])).not.toContain('/note-animatori')
+    expect(tutti(['animatori.note'])).toContain('/note-animatori')
   })
 })

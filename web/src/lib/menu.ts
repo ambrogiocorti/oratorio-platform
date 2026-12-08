@@ -1,10 +1,11 @@
 import type { Permesso } from './permessi'
 import { puo } from './permessi'
 
-export type Gruppo = 'famiglia' | 'iscrizioni' | 'giornata' | 'bar' | 'catechismo' | 'staff' | 'impostazioni'
+export type Gruppo = 'famiglia' | 'comunita' | 'iscrizioni' | 'giornata' | 'bar' | 'catechismo' | 'staff' | 'impostazioni'
 
 export const GRUPPI: { id: Gruppo; etichetta: string; icona: string }[] = [
   { id: 'famiglia', etichetta: 'La mia famiglia', icona: 'users' },
+  { id: 'comunita', etichetta: 'Vita dell’oratorio', icona: 'heart' },
   { id: 'iscrizioni', etichetta: 'Iscrizioni', icona: 'clipboard' },
   { id: 'giornata', etichetta: 'Giornata', icona: 'sun' },
   { id: 'bar', etichetta: 'Bar', icona: 'coffee' },
@@ -27,6 +28,8 @@ export type VoceMenu = {
   inArrivo?: string
   /** non mostrata a chi ha già un ruolo nello staff (es. candidatura animatori) */
   nascostaAlloStaff?: boolean
+  /** solo per chi ha un ruolo nello staff */
+  soloStaff?: boolean
 }
 
 export const MENU: VoceMenu[] = [
@@ -40,10 +43,15 @@ export const MENU: VoceMenu[] = [
   { percorso: '/catechismo-famiglia', gruppo: 'famiglia', etichetta: 'Catechismo ed eventi', icona: 'book', soloFamiglia: true },
   { percorso: '/bar-famiglia', gruppo: 'famiglia', etichetta: 'Credito bar', icona: 'coffee', soloFamiglia: true },
   { percorso: '/candidatura', gruppo: 'famiglia', etichetta: 'Fai l’animatore', icona: 'hand', nascostaAlloStaff: true },
+  // per tutti
+  { percorso: '/smarriti', gruppo: 'comunita', etichetta: 'Oggetti smarriti', icona: 'search' },
+  { percorso: '/sondaggi', gruppo: 'comunita', etichetta: 'Sondaggi', icona: 'chart' },
+  { percorso: '/volontario', gruppo: 'comunita', etichetta: 'Fai il volontario', icona: 'heart' },
   // segreteria
   { percorso: '/iscrizioni', gruppo: 'iscrizioni', etichetta: 'Iscritti', icona: 'clipboard', permessi: ['iscrizioni.gestisci', 'pagamenti.gestisci'] },
   { percorso: '/avvisi', gruppo: 'iscrizioni', etichetta: 'Pubblica avvisi', icona: 'megaphone', permessi: ['avvisi.gestisci'] },
   { percorso: '/moduli', gruppo: 'iscrizioni', etichetta: 'Moduli e firme', icona: 'signature', permessi: ['moduli.gestisci'] },
+  { percorso: '/sondaggi-gestione', gruppo: 'iscrizioni', etichetta: 'Sondaggi e feedback', icona: 'chart', permessi: ['sondaggi.gestisci'] },
   { percorso: '/pagamenti', gruppo: 'iscrizioni', etichetta: 'Pagamenti', icona: 'euro', permessi: ['pagamenti.gestisci'] },
   { percorso: '/tessere', gruppo: 'iscrizioni', etichetta: 'Tessere', icona: 'card', permessi: ['iscrizioni.gestisci'] },
   // la giornata in oratorio
@@ -61,9 +69,13 @@ export const MENU: VoceMenu[] = [
   { percorso: '/catechismo', gruppo: 'catechismo', etichetta: 'Gruppi e iscritti', icona: 'book', permessi: ['catechismo.gestisci'] },
   { percorso: '/eventi', gruppo: 'catechismo', etichetta: 'Eventi e ritiri', icona: 'calendar', permessi: ['catechismo.gestisci'] },
   // animatori e organizzazione
+  { percorso: '/calendario', gruppo: 'staff', etichetta: 'Il mio calendario', icona: 'calendar', soloStaff: true },
   { percorso: '/tribu', gruppo: 'staff', etichetta: 'Tribù', icona: 'flag', permessi: ['tribu.gestisci'] },
   { percorso: '/incarichi', gruppo: 'staff', etichetta: 'Incarichi settimanali', icona: 'calendar', permessi: ['ruoli.gestisci'] },
   { percorso: '/animatori', gruppo: 'staff', etichetta: 'Candidature animatori', icona: 'badge', permessi: ['animatori.gestisci'] },
+  { percorso: '/formazione', gruppo: 'staff', etichetta: 'Formazione', icona: 'graduation', permessi: ['animatori.gestisci'] },
+  { percorso: '/volontari', gruppo: 'staff', etichetta: 'Turni volontari', icona: 'heart', permessi: ['volontari.gestisci'] },
+  { percorso: '/note-animatori', gruppo: 'staff', etichetta: 'Note sugli animatori', icona: 'star', permessi: ['animatori.note'] },
   // impostazioni
   { percorso: '/estate', gruppo: 'impostazioni', etichetta: 'Settimane e prezzi', icona: 'sun', permessi: ['configurazione.gestisci'] },
   { percorso: '/ruoli', gruppo: 'impostazioni', etichetta: 'Ruoli e permessi', icona: 'shield', permessi: ['ruoli.gestisci'] },
@@ -71,7 +83,7 @@ export const MENU: VoceMenu[] = [
 ]
 
 export function vociVisibili(miei: ReadonlySet<string>, haFamiglia: boolean): VoceMenu[] {
-  return MENU.filter((v) => puo(miei, v.permessi) && (!v.soloFamiglia || haFamiglia) && !(v.nascostaAlloStaff && miei.size > 0))
+  return MENU.filter((v) => puo(miei, v.permessi) && (!v.soloFamiglia || haFamiglia) && !(v.nascostaAlloStaff && miei.size > 0) && !(v.soloStaff && miei.size === 0))
 }
 
 /** Voci visibili raggruppate per sezione, nell'ordine dei GRUPPI (gruppi vuoti esclusi). */
