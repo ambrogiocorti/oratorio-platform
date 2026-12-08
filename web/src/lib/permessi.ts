@@ -22,6 +22,7 @@ export const PERMESSI = [
   'volontari.gestisci',
   'smarriti.gestisci',
   'sondaggi.gestisci',
+  'privacy.gestisci',
 ] as const
 
 export type Permesso = (typeof PERMESSI)[number]

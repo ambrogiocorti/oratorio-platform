@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Avviso, Bottone, Campo, Scheda, Titolo } from '../components/ui'
 import { SceltaTema } from '../components/SceltaTema'
+import { MieiDati } from './Privacy'
 import { traduciErrore } from '../lib/errori'
 import { useSessione } from '../lib/sessione'
 import { supabase } from '../lib/supabase'
@@ -42,6 +43,7 @@ export function Profilo() {
         <span className="font-medium">Tema</span>
         <SceltaTema />
       </Scheda>
+      <MieiDati />
     </div>
   )
 }

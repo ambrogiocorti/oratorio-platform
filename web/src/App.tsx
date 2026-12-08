@@ -30,6 +30,7 @@ import { PastoBianco } from './pages/PastoBianco'
 import { CopiaModulo, GestioneModuli, ModuliFamiglia } from './pages/Moduli'
 import { Attestazione } from './pages/Attestazione'
 import { Formazione, MioCalendario, NoteAnimatori } from './pages/Staff'
+import { Informativa, RichiestePrivacy } from './pages/Privacy'
 import { FaiIlVolontario, GestioneSondaggi, OggettiSmarriti, Sondaggi, TurniVolontari } from './pages/Comunita'
 import { CatechismoFamiglia, CatechismoGruppi, Eventi, MioGruppo } from './pages/Catechismo'
 
@@ -63,6 +64,7 @@ const PAGINE: Record<string, () => React.JSX.Element | null> = {
   '/formazione': Formazione,
   '/volontari': TurniVolontari,
   '/note-animatori': NoteAnimatori,
+  '/richieste-privacy': RichiestePrivacy,
   '/bar': BarCassa,
   '/bar/ricariche': BarRicariche,
   '/bar/listino': BarListino,
@@ -76,13 +78,20 @@ const PAGINE: Record<string, () => React.JSX.Element | null> = {
 function Rotte() {
   const { caricamento, sessione, permessi } = useSessione()
   if (caricamento) return <Caricamento />
-  if (!sessione) return <Accesso />
+  // l'informativa si legge anche senza accesso
+  if (!sessione) return (
+    <Routes>
+      <Route path="privacy" element={<Informativa />} />
+      <Route path="*" element={<Accesso />} />
+    </Routes>
+  )
 
   return (
     <Routes>
       <Route element={<Layout />}>
         <Route index element={<Home />} />
         <Route path="profilo" element={<Profilo />} />
+        <Route path="privacy" element={<Informativa />} />
         <Route path="nuova-password" element={<NuovaPassword />} />
         {/* stampabili: la ricevuta la vede chi può leggere il pagamento (famiglia o segreteria, via RLS) */}
         <Route path="ricevuta/:id" element={<Ricevuta />} />

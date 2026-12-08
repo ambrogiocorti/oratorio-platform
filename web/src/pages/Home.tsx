@@ -84,6 +84,8 @@ export function Home() {
         </Scheda>
       )}
 
+      <UltimiAvvisi />
+
       {schede.length > 0 && (
         <div className="mb-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
           {schede.map((s) => (
@@ -117,5 +119,34 @@ export function Home() {
         ))}
       </div>
     </>
+  )
+}
+
+/** Gli avvisi più recenti, con quelli da confermare in evidenza. */
+function UltimiAvvisi() {
+  const { dati } = useCarica(async () => {
+    const [a, l] = await Promise.all([
+      supabase!.from('avvisi').select('id, titolo, importante, richiede_conferma, visibile_fino, created_at').order('created_at', { ascending: false }).limit(20),
+      supabase!.from('avvisi_letture').select('avviso_id'),
+    ])
+    const letti = new Set(((l.data ?? []) as { avviso_id: string }[]).map((x) => x.avviso_id))
+    const oggi = oggiISO()
+    const validi = ((a.data ?? []) as { id: string; titolo: string; importante: boolean; richiede_conferma: boolean; visibile_fino: string | null }[])
+      .filter((x) => !x.visibile_fino || x.visibile_fino >= oggi)
+    return { ultimi: validi.slice(0, 3), daConfermare: validi.filter((x) => x.richiede_conferma && !letti.has(x.id)).length }
+  }, [])
+  if (!dati || dati.ultimi.length === 0) return null
+  return (
+    <Link to="/bacheca" className="mb-6 block">
+      <Scheda className="transition hover:-translate-y-0.5">
+        <div className="mb-2 flex items-center justify-between gap-2">
+          <span className="flex items-center gap-2 text-sm font-semibold tracking-wide text-ink-3 uppercase"><Icona nome="megaphone" className="h-4 w-4" /> Avvisi</span>
+          {dati.daConfermare > 0 && <span className="rounded-full bg-accent px-2.5 py-0.5 text-xs font-bold text-white">{dati.daConfermare} da confermare</span>}
+        </div>
+        <ul className="flex flex-col gap-1">
+          {dati.ultimi.map((a) => <li key={a.id} className={a.importante ? 'font-semibold text-accent' : 'font-medium'}>{a.titolo}</li>)}
+        </ul>
+      </Scheda>
+    </Link>
   )
 }

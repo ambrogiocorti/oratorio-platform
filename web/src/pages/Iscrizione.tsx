@@ -348,11 +348,9 @@ function Procedura({ ragazzo, dati, onChiudi, onSalvato }: { ragazzo: Ragazzo; d
             <div className="max-h-48 overflow-y-auto rounded-xl border border-line bg-surface-2/60 p-4 text-sm whitespace-pre-line">{edizione.regolamento}</div>
           )}
           <Spunta id="c1" checked={!!consensi.privacy} onChange={(v) => setConsensi({ ...consensi, privacy: v })}
-            etichetta="Ho letto l’informativa privacy e acconsento al trattamento dei dati (obbligatorio)" />
+            etichetta={<>Ho letto l’<a className="underline" href={`${import.meta.env.BASE_URL}privacy`} target="_blank" rel="noreferrer">informativa privacy</a> e acconsento al trattamento dei dati, compresi quelli sulla salute (obbligatorio)</>} />
           <Spunta id="c2" checked={!!consensi.regolamento} onChange={(v) => setConsensi({ ...consensi, regolamento: v })}
             etichetta="Accetto il regolamento dell’oratorio estivo (obbligatorio)" />
-          <Spunta id="c3" checked={!!consensi.foto} onChange={(v) => setConsensi({ ...consensi, foto: v })}
-            etichetta="Autorizzo foto e video per le attività dell’oratorio" />
           <Spunta id="c4" checked={!!consensi.piscina} onChange={(v) => setConsensi({ ...consensi, piscina: v })}
             etichetta="Autorizzo la partecipazione alla piscina" />
           <Spunta id="c5" checked={!!consensi.gite} onChange={(v) => setConsensi({ ...consensi, gite: v })}

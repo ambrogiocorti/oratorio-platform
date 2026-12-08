@@ -89,12 +89,14 @@ type Contatti = {
   ente_nome: string | null
   ente_codice_fiscale: string | null
   ente_indirizzo: string | null
+  privacy_email: string | null
 }
 type CampoTesto = Exclude<keyof Contatti, 'bianco_entro'>
 const CAMPI_ENTE: { chiave: CampoTesto; etichetta: string; tipo: string; aiuto?: string }[] = [
   { chiave: 'ente_nome', etichetta: 'Ente (intestazione di attestazioni e moduli)', tipo: 'text', aiuto: 'es. Parrocchia Santa Maria Assunta' },
   { chiave: 'ente_codice_fiscale', etichetta: 'Codice fiscale dell’ente', tipo: 'text' },
   { chiave: 'ente_indirizzo', etichetta: 'Indirizzo', tipo: 'text' },
+  { chiave: 'privacy_email', etichetta: 'Email per la privacy', tipo: 'email', aiuto: 'Compare nell’informativa come contatto del titolare' },
 ]
 const CAMPI_CANALI: { chiave: CampoTesto; etichetta: string; tipo: string; aiuto?: string }[] = [
   { chiave: 'telefono_segreteria', etichetta: 'Telefono della segreteria', tipo: 'tel' },
@@ -107,7 +109,7 @@ const CAMPI_CANALI: { chiave: CampoTesto; etichetta: string; tipo: string; aiuto
 function CanaliEPasti({ oratorioId }: { oratorioId: string }) {
   const { dati, setDati, errore } = useCarica(
     async () => ok(await supabase!.from('oratori')
-      .select('telefono_segreteria, whatsapp_segreteria, email_segreteria, canale_whatsapp, canale_telegram, bianco_entro, ente_nome, ente_codice_fiscale, ente_indirizzo')
+      .select('telefono_segreteria, whatsapp_segreteria, email_segreteria, canale_whatsapp, canale_telegram, bianco_entro, ente_nome, ente_codice_fiscale, ente_indirizzo, privacy_email')
       .eq('id', oratorioId).single()) as Contatti,
     [oratorioId],
   )

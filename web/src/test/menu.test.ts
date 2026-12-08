@@ -82,3 +82,10 @@ describe('M7: vita dell\'oratorio e staff', () => {
     expect(tutti(['animatori.note'])).toContain('/note-animatori')
   })
 })
+
+describe('M8: privacy', () => {
+  it('le richieste privacy solo a chi le gestisce', () => {
+    expect(tutti(['iscrizioni.gestisci'])).not.toContain('/richieste-privacy')
+    expect(tutti(['privacy.gestisci'])).toContain('/richieste-privacy')
+  })
+})
