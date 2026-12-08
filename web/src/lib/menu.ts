@@ -1,13 +1,14 @@
 import type { Permesso } from './permessi'
 import { puo } from './permessi'
 
-export type Gruppo = 'famiglia' | 'estate' | 'attivita' | 'gestione'
+export type Gruppo = 'famiglia' | 'iscrizioni' | 'giornata' | 'staff' | 'impostazioni'
 
 export const GRUPPI: { id: Gruppo; etichetta: string; icona: string }[] = [
-  { id: 'famiglia', etichetta: 'Famiglia', icona: 'users' },
-  { id: 'estate', etichetta: 'Oratorio estivo', icona: 'sun' },
-  { id: 'attivita', etichetta: 'Attività', icona: 'book' },
-  { id: 'gestione', etichetta: 'Gestione', icona: 'settings' },
+  { id: 'famiglia', etichetta: 'La mia famiglia', icona: 'users' },
+  { id: 'iscrizioni', etichetta: 'Iscrizioni', icona: 'clipboard' },
+  { id: 'giornata', etichetta: 'Giornata', icona: 'sun' },
+  { id: 'staff', etichetta: 'Staff', icona: 'badge' },
+  { id: 'impostazioni', etichetta: 'Impostazioni', icona: 'settings' },
 ]
 
 export type VoceMenu = {
@@ -28,27 +29,33 @@ export type VoceMenu = {
 
 export const MENU: VoceMenu[] = [
   { percorso: '/', etichetta: 'Home', icona: 'home' },
-  { percorso: '/famiglia', gruppo: 'famiglia', etichetta: 'La mia famiglia', icona: 'users', soloFamiglia: true },
-  { percorso: '/iscrizione', gruppo: 'famiglia', etichetta: 'Iscrizione all’oratorio estivo', icona: 'sun', soloFamiglia: true },
-  { percorso: '/estate', gruppo: 'estate', etichetta: 'Configura l’estate', icona: 'calendar', permessi: ['configurazione.gestisci'] },
-  { percorso: '/iscrizioni', gruppo: 'estate', etichetta: 'Segreteria', icona: 'clipboard', permessi: ['iscrizioni.gestisci', 'pagamenti.gestisci'] },
-  { percorso: '/animatori', gruppo: 'estate', etichetta: 'Animatori', icona: 'badge', permessi: ['animatori.gestisci'] },
-  { percorso: '/tribu', gruppo: 'estate', etichetta: 'Tribù', icona: 'flag', permessi: ['tribu.gestisci'] },
-  { percorso: '/presenze', gruppo: 'estate', etichetta: 'Presenze all’ingresso', icona: 'scan', permessi: ['presenze.registra'] },
-  { percorso: '/pasti', gruppo: 'estate', etichetta: 'Pasti', icona: 'utensils', permessi: ['pasti.leggi'] },
-  { percorso: '/bar', gruppo: 'attivita', etichetta: 'Bar', icona: 'coffee', permessi: ['bar.cassa', 'bar.gestisci'], inArrivo: 'M4' },
-  { percorso: '/classifica', gruppo: 'attivita', etichetta: 'Classifica', icona: 'trophy', permessi: ['classifica.gestisci'], inArrivo: 'M4' },
-  { percorso: '/catechismo', gruppo: 'attivita', etichetta: 'Catechismo', icona: 'book', permessi: ['catechismo.gestisci', 'catechismo.gruppo'], inArrivo: 'M4' },
-  { percorso: '/ruoli', gruppo: 'gestione', etichetta: 'Ruoli e persone', icona: 'shield', permessi: ['ruoli.gestisci'] },
-  { percorso: '/impostazioni', gruppo: 'gestione', etichetta: 'Impostazioni', icona: 'settings', permessi: ['configurazione.gestisci'] },
+  // famiglie
+  { percorso: '/famiglia', gruppo: 'famiglia', etichetta: 'Figli e contatti', icona: 'users', soloFamiglia: true },
+  { percorso: '/iscrizione', gruppo: 'famiglia', etichetta: 'Oratorio estivo', icona: 'sun', soloFamiglia: true },
   { percorso: '/candidatura', gruppo: 'famiglia', etichetta: 'Fai l’animatore', icona: 'hand', nascostaAlloStaff: true },
+  // segreteria
+  { percorso: '/iscrizioni', gruppo: 'iscrizioni', etichetta: 'Iscritti', icona: 'clipboard', permessi: ['iscrizioni.gestisci', 'pagamenti.gestisci'] },
+  { percorso: '/pagamenti', gruppo: 'iscrizioni', etichetta: 'Pagamenti', icona: 'euro', permessi: ['pagamenti.gestisci'] },
+  { percorso: '/tessere', gruppo: 'iscrizioni', etichetta: 'Tessere', icona: 'card', permessi: ['iscrizioni.gestisci'] },
+  // la giornata in oratorio
+  { percorso: '/presenze', gruppo: 'giornata', etichetta: 'Ingresso', icona: 'scan', permessi: ['presenze.registra'] },
+  { percorso: '/elenchi', gruppo: 'giornata', etichetta: 'Gite, piscina, piedibus', icona: 'list', permessi: ['presenze.registra', 'tribu.gestisci'] },
+  { percorso: '/pasti', gruppo: 'giornata', etichetta: 'Pasti', icona: 'utensils', permessi: ['pasti.leggi'] },
+  // animatori e organizzazione
+  { percorso: '/tribu', gruppo: 'staff', etichetta: 'Tribù', icona: 'flag', permessi: ['tribu.gestisci'] },
+  { percorso: '/incarichi', gruppo: 'staff', etichetta: 'Incarichi settimanali', icona: 'calendar', permessi: ['ruoli.gestisci'] },
+  { percorso: '/animatori', gruppo: 'staff', etichetta: 'Candidature animatori', icona: 'badge', permessi: ['animatori.gestisci'] },
+  // impostazioni
+  { percorso: '/estate', gruppo: 'impostazioni', etichetta: 'Settimane e prezzi', icona: 'sun', permessi: ['configurazione.gestisci'] },
+  { percorso: '/ruoli', gruppo: 'impostazioni', etichetta: 'Ruoli e permessi', icona: 'shield', permessi: ['ruoli.gestisci'] },
+  { percorso: '/impostazioni', gruppo: 'impostazioni', etichetta: 'Oratorio e colori', icona: 'settings', permessi: ['configurazione.gestisci'] },
 ]
 
 export function vociVisibili(miei: ReadonlySet<string>, haFamiglia: boolean): VoceMenu[] {
   return MENU.filter((v) => puo(miei, v.permessi) && (!v.soloFamiglia || haFamiglia) && !(v.nascostaAlloStaff && miei.size > 0))
 }
 
-/** Voci visibili raggruppate per sottomenu, nell'ordine dei GRUPPI (gruppi vuoti esclusi). */
+/** Voci visibili raggruppate per sezione, nell'ordine dei GRUPPI (gruppi vuoti esclusi). */
 export function menuRaggruppato(miei: ReadonlySet<string>, haFamiglia: boolean) {
   const voci = vociVisibili(miei, haFamiglia)
   return {

@@ -16,11 +16,12 @@ import { InArrivo } from './pages/InArrivo'
 import { Iscrizione } from './pages/Iscrizione'
 import { NuovaPassword } from './pages/NuovaPassword'
 import { Pasti } from './pages/Pasti'
-import { Presenze } from './pages/Presenze'
+import { ElenchiGiorno, Presenze } from './pages/Presenze'
 import { Profilo } from './pages/Profilo'
-import { Ruoli } from './pages/Ruoli'
+import { PaginaIncarichi, Ruoli } from './pages/Ruoli'
 import { Segreteria } from './pages/Segreteria'
 import { Ricevuta, Tessere } from './pages/Stampe'
+import { Pagamenti } from './pages/Pagamenti'
 import { Tribu } from './pages/Tribu'
 
 const PAGINE: Record<string, () => React.JSX.Element | null> = {
@@ -32,6 +33,10 @@ const PAGINE: Record<string, () => React.JSX.Element | null> = {
   '/tribu': Tribu,
   '/presenze': Presenze,
   '/pasti': Pasti,
+  '/elenchi': ElenchiGiorno,
+  '/pagamenti': Pagamenti,
+  '/tessere': Tessere,
+  '/incarichi': PaginaIncarichi,
   '/candidatura': Candidatura,
   '/ruoli': Ruoli,
   '/impostazioni': Impostazioni,
@@ -50,7 +55,6 @@ function Rotte() {
         <Route path="nuova-password" element={<NuovaPassword />} />
         {/* stampabili: la ricevuta la vede chi può leggere il pagamento (famiglia o segreteria, via RLS) */}
         <Route path="ricevuta/:id" element={<Ricevuta />} />
-        <Route path="tessere" element={puo(permessi, ['iscrizioni.gestisci']) ? <Tessere /> : <Navigate to="/" replace />} />
         {MENU.filter((v) => v.percorso !== '/').map((v) => {
           // la famiglia e la candidatura sono sempre raggiungibili
           const consentita = v.soloFamiglia || v.nascostaAlloStaff || puo(permessi, v.permessi)
