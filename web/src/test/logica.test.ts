@@ -208,3 +208,33 @@ describe('classifica', () => {
     expect(classificaPer(punteggi, tribu, { periodo: 'tutto', oggi: '', fascia: 'f2' })[0].nome).toBe('Inca (M)')
   })
 })
+
+import { giorniPrenotabili } from '../lib/pasti'
+import { numeroWhatsApp, testoAvviso } from '../lib/canali'
+
+describe('pasto in bianco', () => {
+  const sett = [{ data_inizio: '2027-06-14', data_fine: '2027-06-18' }]
+  it('da oggi in poi, solo feriali; oggi modificabile prima dell\'orario', () => {
+    const g = giorniPrenotabili(sett, '09:30', { data: '2027-06-16', ora: '09:00' })
+    expect(g).toEqual([
+      { data: '2027-06-16', modificabile: true }, { data: '2027-06-17', modificabile: true }, { data: '2027-06-18', modificabile: true },
+    ])
+  })
+  it('dopo l\'orario oggi non si cambia più', () => {
+    expect(giorniPrenotabili(sett, '09:30', { data: '2027-06-16', ora: '09:30' })[0]).toEqual({ data: '2027-06-16', modificabile: false })
+  })
+  it('settimana con il sabato: il sabato è escluso', () => {
+    expect(giorniPrenotabili([{ data_inizio: '2027-06-14', data_fine: '2027-06-19' }], '09:30', { data: '2027-06-01', ora: '08:00' })).toHaveLength(5)
+  })
+})
+
+describe('canali', () => {
+  it('numeri WhatsApp con prefisso internazionale', () => {
+    expect(numeroWhatsApp('+39 02 1234567')).toBe('39021234567')
+    expect(numeroWhatsApp('333 111 2222')).toBe('393331112222')
+    expect(numeroWhatsApp('0039 333 1112222')).toBe('393331112222')
+  })
+  it('testo dell\'avviso pronto da condividere', () => {
+    expect(testoAvviso({ titolo: 'Gita', testo: 'Alle 8', link: null }, 'https://x.it/')).toBe('*Gita*\n\nAlle 8\n\nBacheca dell\'oratorio: https://x.it/')
+  })
+})

@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react'
-import { Avviso, Bottone, Scheda, Titolo } from '../components/ui'
+import { useEffect, useState, type FormEvent } from 'react'
+import { Avviso, Bottone, Campo, Scheda, Titolo } from '../components/ui'
+import { ok, useCarica } from '../lib/dati'
 import { applicaColori, COLORI_PREDEFINITI, hexValido, testoBiancoLeggibile, type ColoriOratorio } from '../lib/colori'
 import { traduciErrore } from '../lib/errori'
 import { useSessione } from '../lib/sessione'
@@ -73,6 +74,63 @@ export function Impostazioni() {
           <Bottone variante="secondario" onClick={() => setColori(COLORI_PREDEFINITI)}>Ripristina originali</Bottone>
         </div>
       </Scheda>
+      {oratorio && <CanaliEPasti oratorioId={oratorio.id} />}
     </div>
+  )
+}
+
+type Contatti = {
+  telefono_segreteria: string | null
+  whatsapp_segreteria: string | null
+  email_segreteria: string | null
+  canale_whatsapp: string | null
+  canale_telegram: string | null
+  bianco_entro: string
+}
+const CAMPI_CANALI: { chiave: Exclude<keyof Contatti, 'bianco_entro'>; etichetta: string; tipo: string; aiuto?: string }[] = [
+  { chiave: 'telefono_segreteria', etichetta: 'Telefono della segreteria', tipo: 'tel' },
+  { chiave: 'whatsapp_segreteria', etichetta: 'WhatsApp Business della segreteria', tipo: 'tel', aiuto: 'Il numero fisso usato con WhatsApp Business, con il prefisso (es. +39 02 1234567)' },
+  { chiave: 'email_segreteria', etichetta: 'Email della segreteria', tipo: 'email' },
+  { chiave: 'canale_whatsapp', etichetta: 'Link al canale WhatsApp', tipo: 'url', aiuto: 'Inizia con https://whatsapp.com/channel/…' },
+  { chiave: 'canale_telegram', etichetta: 'Link al canale Telegram', tipo: 'url', aiuto: 'Inizia con https://t.me/…' },
+]
+
+function CanaliEPasti({ oratorioId }: { oratorioId: string }) {
+  const { dati, setDati, errore } = useCarica(
+    async () => ok(await supabase!.from('oratori')
+      .select('telefono_segreteria, whatsapp_segreteria, email_segreteria, canale_whatsapp, canale_telegram, bianco_entro')
+      .eq('id', oratorioId).single()) as Contatti,
+    [oratorioId],
+  )
+  const [esito, setEsito] = useState<{ tipo: 'ok' | 'errore'; testo: string } | null>(null)
+  if (errore) return <div className="mt-6"><Avviso tipo="errore">{errore}</Avviso></div>
+  if (!dati) return null
+  async function salva(e: FormEvent) {
+    e.preventDefault()
+    const riga = Object.fromEntries(CAMPI_CANALI.map((c) => [c.chiave, dati![c.chiave]?.trim() || null]))
+    const { error } = await supabase!.from('oratori').update({ ...riga, bianco_entro: dati!.bianco_entro }).eq('id', oratorioId)
+    setEsito(error ? { tipo: 'errore', testo: traduciErrore(error.message) } : { tipo: 'ok', testo: 'Salvato.' })
+  }
+  return (
+    <form onSubmit={salva}>
+      <Scheda className="mt-6">
+        <h2 className="font-bold">Contatti e canali</h2>
+        <p className="mt-1 text-sm text-ink-3">Compaiono in bacheca, così le famiglie sanno dove seguire l’oratorio e come scrivere alla segreteria.</p>
+        <div className="mt-5 grid gap-4">
+          {CAMPI_CANALI.map((c) => (
+            <Campo key={c.chiave} id={c.chiave} etichetta={c.etichetta} type={c.tipo} aiuto={c.aiuto} value={dati[c.chiave] ?? ''}
+              onChange={(e) => setDati({ ...dati, [c.chiave]: e.target.value })} />
+          ))}
+        </div>
+        <h2 className="mt-8 font-bold">Pasto in bianco</h2>
+        <p className="mt-1 text-sm text-ink-3">I genitori possono chiedere il pasto in bianco per il giorno stesso fino a quest’ora. Per i giorni successivi sempre.</p>
+        <div className="mt-4 max-w-40">
+          <Campo id="bianco_entro" etichetta="Entro le ore" type="time" required value={dati.bianco_entro.slice(0, 5)}
+            onChange={(e) => setDati({ ...dati, bianco_entro: e.target.value })} />
+        </div>
+        {esito && <div className="mt-4"><Avviso tipo={esito.tipo}>{esito.testo}</Avviso></div>}
+        <div className="mt-5"><Bottone type="submit">Salva</Bottone></div>
+      </Scheda>
+    </form>
   )
 }

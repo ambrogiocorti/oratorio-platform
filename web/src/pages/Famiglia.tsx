@@ -168,6 +168,7 @@ function ModaleContatto({ contatto, onChiudi, onSalvato }: { contatto: Partial<C
     const riga = {
       famiglia_id: c!.famiglia_id, relazione: c!.relazione, nome: c!.nome?.trim(), cognome: c!.cognome?.trim(),
       telefono: c!.telefono?.trim() || null, email: c!.email?.trim() || null, delegato_ritiro: c!.delegato_ritiro ?? false,
+      data_nascita: c!.data_nascita || null,
     }
     const { error } = c!.id ? await supabase!.from('contatti').update(riga).eq('id', c!.id) : await supabase!.from('contatti').insert(riga)
     if (error) return setErrore(traduciErrore(error.message))
@@ -189,8 +190,12 @@ function ModaleContatto({ contatto, onChiudi, onSalvato }: { contatto: Partial<C
           onChange={(e) => setC({ ...c, relazione: e.target.value as Contatto['relazione'] })} />
         <Campo id="cn" etichetta="Nome" required value={c.nome ?? ''} onChange={(e) => setC({ ...c, nome: e.target.value })} />
         <Campo id="cc" etichetta="Cognome" required value={c.cognome ?? ''} onChange={(e) => setC({ ...c, cognome: e.target.value })} />
-        <Campo id="ct" etichetta="Telefono" type="tel" required={c.relazione !== 'delegato'} value={c.telefono ?? ''} onChange={(e) => setC({ ...c, telefono: e.target.value })} />
+        <Campo id="ct" etichetta="Telefono" type="tel" required value={c.telefono ?? ''} onChange={(e) => setC({ ...c, telefono: e.target.value })} />
         <Campo id="ce" etichetta="Email" type="email" value={c.email ?? ''} onChange={(e) => setC({ ...c, email: e.target.value })} />
+        {c.relazione === 'delegato' && (
+          <Campo id="cdn" etichetta="Data di nascita" type="date" required value={c.data_nascita ?? ''}
+            onChange={(e) => setC({ ...c, data_nascita: e.target.value })} />
+        )}
         <div className="col-span-2">
           <Spunta id="cd" etichetta="Può ritirare i ragazzi" checked={c.delegato_ritiro ?? false} onChange={(v) => setC({ ...c, delegato_ritiro: v })} />
         </div>
@@ -231,6 +236,7 @@ function ModaleFiglio({ figlio, sanitari, onChiudi, onSalvato }: {
           ragazzo_id: salvato.id, allergie: s.allergie?.trim() || null, intolleranze: s.intolleranze?.trim() || null,
           farmaci: s.farmaci?.trim() || null, note_sanitarie: s.note_sanitarie?.trim() || null,
           codice_fiscale: s.codice_fiscale?.trim().toUpperCase() || null,
+          senza_glutine: s.senza_glutine ?? false, vegetariana: s.vegetariana ?? false,
         }),
       )
       await onSalvato()
@@ -255,10 +261,14 @@ function ModaleFiglio({ figlio, sanitari, onChiudi, onSalvato }: {
         <Campo id="rcf" etichetta="Codice fiscale" value={s.codice_fiscale ?? ''} onChange={(e) => setS({ ...s, codice_fiscale: e.target.value })} />
         <div className="sm:col-span-2 mt-2 rounded-xl border border-line bg-surface-2/60 p-4">
           <div className="mb-3 flex items-center gap-2 font-semibold"><HeartPulse className="h-4 w-4 text-accent" /> Salute e alimentazione</div>
-          <p className="mb-4 text-sm text-ink-3">Queste informazioni le vedono solo la segreteria e il don. Ai cuochi arrivano solo allergie e intolleranze.</p>
+          <p className="mb-4 text-sm text-ink-3">Queste informazioni le vedono solo la segreteria e il don. Ai cuochi arrivano solo allergie, intolleranze e dieta.</p>
+          <div className="mb-4 flex flex-wrap gap-x-6 gap-y-2">
+            <Spunta id="sg" etichetta="Dieta senza glutine" checked={s.senza_glutine ?? false} onChange={(v) => setS({ ...s, senza_glutine: v })} />
+            <Spunta id="sv" etichetta="Dieta vegetariana" checked={s.vegetariana ?? false} onChange={(v) => setS({ ...s, vegetariana: v })} />
+          </div>
           <div className="grid gap-4 sm:grid-cols-2">
             <AreaTesto id="sa" etichetta="Allergie" rows={2} placeholder="es. arachidi, punture d’insetto" value={s.allergie ?? ''} onChange={(e) => setS({ ...s, allergie: e.target.value })} />
-            <AreaTesto id="si" etichetta="Intolleranze / dieta" rows={2} placeholder="es. celiachia, niente maiale" value={s.intolleranze ?? ''} onChange={(e) => setS({ ...s, intolleranze: e.target.value })} />
+            <AreaTesto id="si" etichetta="Intolleranze" rows={2} placeholder="es. lattosio, niente maiale" value={s.intolleranze ?? ''} onChange={(e) => setS({ ...s, intolleranze: e.target.value })} />
             <AreaTesto id="sf" etichetta="Farmaci" rows={2} value={s.farmaci ?? ''} onChange={(e) => setS({ ...s, farmaci: e.target.value })} />
             <AreaTesto id="sn" etichetta="Altre note sanitarie" rows={2} value={s.note_sanitarie ?? ''} onChange={(e) => setS({ ...s, note_sanitarie: e.target.value })} />
           </div>

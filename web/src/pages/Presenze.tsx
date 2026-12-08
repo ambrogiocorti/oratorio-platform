@@ -4,8 +4,9 @@ import { AreaTesto, Avviso, Bottone, Caricamento, Campo, Etichetta, Modale, Sche
 import { ok, useCarica } from '../lib/dati'
 import { traduciErrore } from '../lib/errori'
 import { caricaEstate, type DatiEstate } from '../lib/estate'
-import { COLORI_SQUADRE, data, nomeClasse, oggiISO, ora } from '../lib/formato'
+import { COLORI_SQUADRE, data, dataLunga, nomeClasse, oggiISO, ora } from '../lib/formato'
 import { supabase } from '../lib/supabase'
+import { PulsanteEmergenza } from '../components/Emergenza'
 import { daSerialeNFC, normalizzaCodice } from '../lib/tessera'
 import type { Iscrizione, IscrizioneAttivita, IscrizioneSettimana, Presenza, Ragazzo, Tribu } from '../lib/tipi'
 
@@ -152,6 +153,7 @@ export function Presenze() {
                         {p?.uscita_anticipata_at && ` · uscito ${ora(p.uscita_anticipata_at)} con ${p.ritirato_da}`}
                       </div>
                     </div>
+                    <PulsanteEmergenza compatto ragazzoId={i.ragazzo_id} nome={`${i.ragazzo.nome} ${i.ragazzo.cognome}`} />
                     {!p ? (
                       <Bottone variante="secondario" className="h-9" onClick={() => void registraIngresso(i)}><LogIn className="h-4 w-4" /> Entra</Bottone>
                     ) : !p.uscita_anticipata_at ? (
@@ -289,7 +291,7 @@ function Lettore({ modo, setModo, onCodice, esito }: { modo: 'ingresso' | 'uscit
 }
 
 function ModaleUscita({ iscrizione, presenza, onChiudi, onFatto }: { iscrizione: IscR; presenza: Presenza; onChiudi: () => void; onFatto: (nome: string) => Promise<void> }) {
-  const { dati: delegati } = useCarica(async () => ok(await supabase!.rpc('delegati_ritiro', { p_ragazzo: iscrizione.ragazzo_id })) as { nome: string; cognome: string; relazione: string }[], [iscrizione.ragazzo_id])
+  const { dati: delegati } = useCarica(async () => ok(await supabase!.rpc('delegati_ritiro', { p_ragazzo: iscrizione.ragazzo_id })) as { nome: string; cognome: string; relazione: string; data_nascita: string | null }[], [iscrizione.ragazzo_id])
   const [chi, setChi] = useState('')
   const [altro, setAltro] = useState('')
   const [note, setNote] = useState('')
@@ -308,7 +310,9 @@ function ModaleUscita({ iscrizione, presenza, onChiudi, onFatto }: { iscrizione:
           const v = `${d.nome} ${d.cognome} (${d.relazione})`
           return (
             <label key={v} className={`flex cursor-pointer items-center gap-3 rounded-lg border px-4 py-3 ${chi === v ? 'border-brand-ink bg-brand-tint' : 'border-line'}`}>
-              <input type="radio" name="chi" checked={chi === v} onChange={() => setChi(v)} className="accent-[var(--brand)]" /> {v}
+              <input type="radio" name="chi" checked={chi === v} onChange={() => setChi(v)} className="accent-[var(--brand)]" />
+              <span className="flex-1">{v}</span>
+              {d.data_nascita && <span className="text-sm text-ink-3">nato/a il {dataLunga(d.data_nascita)}</span>}
             </label>
           )
         })}

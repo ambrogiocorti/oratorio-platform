@@ -11,6 +11,7 @@ import { caricaEstate, type DatiEstate } from '../lib/estate'
 import { data, dataLunga, euro, nomeClasse, oggiISO, periodo } from '../lib/formato'
 import { useSessione } from '../lib/sessione'
 import { supabase } from '../lib/supabase'
+import { PulsanteEmergenza } from '../components/Emergenza'
 import { nuovoCodice } from '../lib/tessera'
 import type {
   Contatto, Costo, DatiSanitari, Iscrizione, IscrizioneAttivita, IscrizioneSettimana, MetodoPagamento, Pagamento, Ragazzo, StatoSettimana,
@@ -292,6 +293,7 @@ function SchedaIscrizione({ iscrizione: i, dati, onChiudi, onCambiato }: {
   return (
     <Modale titolo={`${i.ragazzo.nome} ${i.ragazzo.cognome}`} aperta onChiudi={onChiudi} larga>
       <div className="mb-5 flex flex-wrap items-center gap-2">
+        <span className="order-last ml-auto"><PulsanteEmergenza ragazzoId={i.ragazzo_id} nome={`${i.ragazzo.nome} ${i.ragazzo.cognome}`} /></span>
         <Etichetta tono={i.stato === 'confermata' ? 'ok' : i.stato === 'annullata' ? 'errore' : 'brand'}>{i.stato === 'richiesta' ? 'da confermare' : i.stato}</Etichetta>
         <span className="text-sm text-ink-3">{i.ragazzo.famiglia.nome} · {nomeClasse(i.ragazzo.classe)} · nato/a il {dataLunga(i.ragazzo.data_nascita)}{i.ragazzo.luogo_nascita ? ` a ${i.ragazzo.luogo_nascita}` : ''}</span>
       </div>

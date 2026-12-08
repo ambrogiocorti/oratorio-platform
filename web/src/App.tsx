@@ -25,6 +25,8 @@ import { Pagamenti } from './pages/Pagamenti'
 import { Tribu } from './pages/Tribu'
 import { BarCassa, BarFamiglia, BarListino, BarRicariche } from './pages/Bar'
 import { Classifica } from './pages/Classifica'
+import { Bacheca, GestioneAvvisi } from './pages/Bacheca'
+import { PastoBianco } from './pages/PastoBianco'
 import { CatechismoFamiglia, CatechismoGruppi, Eventi, MioGruppo } from './pages/Catechismo'
 
 const PAGINE: Record<string, () => React.JSX.Element | null> = {
@@ -44,6 +46,9 @@ const PAGINE: Record<string, () => React.JSX.Element | null> = {
   '/ruoli': Ruoli,
   '/impostazioni': Impostazioni,
   '/classifica': Classifica,
+  '/bacheca': Bacheca,
+  '/avvisi': GestioneAvvisi,
+  '/pasto-bianco': PastoBianco,
   '/bar': BarCassa,
   '/bar/ricariche': BarRicariche,
   '/bar/listino': BarListino,

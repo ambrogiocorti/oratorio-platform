@@ -15,6 +15,8 @@ export const PERMESSI = [
   'animatori.gestisci',
   'catechismo.gestisci',
   'catechismo.gruppo',
+  'avvisi.gestisci',
+  'emergenza.contatta',
 ] as const
 
 export type Permesso = (typeof PERMESSI)[number]
