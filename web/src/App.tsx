@@ -29,6 +29,8 @@ import { Bacheca, GestioneAvvisi } from './pages/Bacheca'
 import { PastoBianco } from './pages/PastoBianco'
 import { CopiaModulo, GestioneModuli, ModuliFamiglia } from './pages/Moduli'
 import { Attestazione } from './pages/Attestazione'
+import { Formazione, MioCalendario, NoteAnimatori } from './pages/Staff'
+import { FaiIlVolontario, GestioneSondaggi, OggettiSmarriti, Sondaggi, TurniVolontari } from './pages/Comunita'
 import { CatechismoFamiglia, CatechismoGruppi, Eventi, MioGruppo } from './pages/Catechismo'
 
 const PAGINE: Record<string, () => React.JSX.Element | null> = {
@@ -53,6 +55,14 @@ const PAGINE: Record<string, () => React.JSX.Element | null> = {
   '/pasto-bianco': PastoBianco,
   '/moduli': GestioneModuli,
   '/moduli-famiglia': ModuliFamiglia,
+  '/smarriti': OggettiSmarriti,
+  '/sondaggi': Sondaggi,
+  '/volontario': FaiIlVolontario,
+  '/sondaggi-gestione': GestioneSondaggi,
+  '/calendario': MioCalendario,
+  '/formazione': Formazione,
+  '/volontari': TurniVolontari,
+  '/note-animatori': NoteAnimatori,
   '/bar': BarCassa,
   '/bar/ricariche': BarRicariche,
   '/bar/listino': BarListino,
