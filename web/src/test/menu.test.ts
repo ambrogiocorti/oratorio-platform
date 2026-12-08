@@ -8,7 +8,7 @@ describe('menu per ruolo', () => {
     expect(percorsi([])).toEqual(['/', '/candidatura'])
   })
   it('un genitore con famiglia vede famiglia e iscrizione ma nulla dello staff', () => {
-    expect(percorsi([], true)).toEqual(['/', '/famiglia', '/iscrizione', '/candidatura'])
+    expect(percorsi([], true)).toEqual(['/', '/famiglia', '/iscrizione', '/catechismo-famiglia', '/bar-famiglia', '/candidatura'])
   })
   it('chi è già nello staff non vede la candidatura', () => {
     expect(percorsi(['presenze.registra'])).toEqual(['/', '/presenze', '/elenchi'])
@@ -24,7 +24,8 @@ describe('menu per ruolo', () => {
   })
   it('nessuna pagina segnaposto nel menu', () => {
     const tutto = ['configurazione.gestisci', 'ruoli.gestisci', 'persone.leggi', 'iscrizioni.gestisci', 'pagamenti.gestisci',
-      'tribu.gestisci', 'presenze.registra', 'pasti.leggi', 'animatori.gestisci']
+      'tribu.gestisci', 'presenze.registra', 'pasti.leggi', 'animatori.gestisci', 'bar.cassa', 'bar.gestisci',
+      'classifica.gestisci', 'catechismo.gestisci', 'catechismo.gruppo']
     expect(vociVisibili(new Set(tutto), true).filter((v) => v.inArrivo)).toEqual([])
   })
 })
@@ -40,5 +41,19 @@ describe('menu laterale a sezioni', () => {
   })
   it('un genitore vede solo il sottomenu famiglia', () => {
     expect(menuRaggruppato(new Set(), true).gruppi.map((g) => g.id)).toEqual(['famiglia'])
+  })
+})
+
+describe('M4: bar, classifica, catechismo', () => {
+  it('la classifica la vede solo chi ha classifica.gestisci (capi fascia)', () => {
+    const don = ['configurazione.gestisci', 'ruoli.gestisci', 'iscrizioni.gestisci', 'pagamenti.gestisci', 'catechismo.gestisci', 'bar.gestisci']
+    expect(percorsi(don)).not.toContain('/classifica')
+    expect(percorsi(['classifica.gestisci'])).toContain('/classifica')
+  })
+  it('il barista vede solo la cassa', () => {
+    expect(percorsi(['bar.cassa'])).toEqual(['/', '/bar'])
+  })
+  it('il catechista vede solo il suo gruppo', () => {
+    expect(percorsi(['catechismo.gruppo'])).toEqual(['/', '/mio-gruppo'])
   })
 })

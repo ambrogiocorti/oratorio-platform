@@ -13,6 +13,7 @@ export type Edizione = {
   sconto_per_settimana: boolean
   mezza_giornata_attiva: boolean
   regolamento: string | null
+  punti_posizioni?: Record<string, number[]>
 }
 
 export type Settimana = {
@@ -70,6 +71,8 @@ export type Ragazzo = {
   taglia_maglietta: string | null
   note: string | null
   codice_tessera?: string | null
+  bar_limite_giornaliero?: number | null
+  bar_bloccato?: boolean
 }
 
 export type DatiSanitari = {
@@ -191,4 +194,55 @@ export type Candidatura = {
   stato: 'inviata' | 'approvata' | 'rifiutata'
   note_coordinatori: string | null
   created_at: string
+}
+
+// ---------------------------------------------------------------------
+// M4: bar, classifica, catechismo
+// ---------------------------------------------------------------------
+export type BarProdotto = { id: string; oratorio_id: string; nome: string; categoria: string | null; prezzo: number; attivo: boolean; ordine: number }
+export type BarMovimento = {
+  id: string
+  ragazzo_id: string
+  tipo: 'ricarica' | 'acquisto' | 'storno' | 'saldo'
+  importo: number
+  descrizione: string | null
+  righe: { nome: string; prezzo: number; quantita: number }[] | null
+  metodo: MetodoPagamento | null
+  giorno: string
+  creato_da: string | null
+  created_at: string
+}
+export type BarSituazione = { saldo: number; speso_oggi: number; limite: number | null; bloccato: boolean }
+export type BarTrovato = BarSituazione & { ragazzo_id: string; nome: string; cognome: string; classe: number | null }
+
+export type TipoGioco = 'giocone' | 'piccolo' | 'altro'
+export type Punteggio = {
+  id: string
+  tribu_id: string
+  data: string
+  tipo_gioco: TipoGioco
+  posizione: number | null
+  punti: number
+  nota: string
+  inserito_da: string | null
+  created_at: string
+}
+
+export type CatGruppo = { id: string; oratorio_id: string; anno_pastorale: string; nome: string; classe: number | null; giorno_orario: string | null; sede_id: string | null; note: string | null }
+export type CatIscritto = { gruppo_id: string; ragazzo_id: string; scuola: string | null; sezione: string | null; battezzato: boolean | null; parrocchia_battesimo: string | null; stato: 'richiesta' | 'confermata' }
+export type CatIncontro = { id: string; gruppo_id: string; data: string; argomento: string | null }
+export type Evento = {
+  id: string
+  oratorio_id: string
+  titolo: string
+  descrizione: string | null
+  luogo: string | null
+  inizio: string
+  fine: string | null
+  prezzo: number | null
+  posti: number | null
+  iscrizioni_fino: string | null
+  iscrizione_aperta: boolean
+  gruppi: string[] | null
+  allegati: { nome: string; url: string }[]
 }
