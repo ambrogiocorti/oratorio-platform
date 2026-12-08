@@ -130,3 +130,55 @@ describe('importi in lettere', () => {
     expect(inLettere(180)).toBe('centottanta/00')
   })
 })
+
+import { leggiCSV } from '../lib/csv'
+import { interpretaIncarichi, incarichiCSV, leggiData, type Riferimenti } from '../lib/incarichi'
+
+describe('incarichi da CSV', () => {
+  const rif: Riferimenti = {
+    persone: [
+      { id: 'p1', nome: 'Mario', cognome: 'Rossi', email: 'mario@x.it' },
+      { id: 'p2', nome: 'Giulia', cognome: 'Bianchi', email: 'giulia@x.it' },
+    ],
+    ruoli: [{ id: 'r1', codice: 'capo_tribu', nome: 'Capo tribù' }, { id: 'r2', codice: 'capo_fascia', nome: 'Capo fascia' }],
+    settimane: [{ id: 's1', numero: 1, nome: 'Settimana 1', data_inizio: '2027-06-14', data_fine: '2027-06-18' }],
+    fasce: [{ id: 'f1', nome: 'Medie' }, { id: 'f2', nome: '1ª-2ª elementare' }],
+    tribu: [{ id: 't1', nome: 'Apache', fascia_id: 'f1' }],
+  }
+
+  it('legge CSV di Excel con ; virgolette e BOM', () => {
+    expect(leggiCSV('﻿a;b\r\n"x;y";"di ""lui"""\r\n\r\n')).toEqual([['a', 'b'], ['x;y', 'di "lui"']])
+    expect(leggiCSV('a,b\n1,2')).toEqual([['a', 'b'], ['1', '2']])
+  })
+
+  it('legge le date italiane', () => {
+    expect(leggiData('14/06/2027')).toBe('2027-06-14')
+    expect(leggiData('2027-06-14')).toBe('2027-06-14')
+    expect(leggiData('31/02/2027')).toBeUndefined()
+    expect(leggiData('')).toBeNull()
+  })
+
+  it('risolve persone, ruoli, settimane e tribù e segnala gli errori', () => {
+    const righe = leggiCSV(
+      'Email;Ruolo;Settimana;Tribù;Fascia\n' +
+        'MARIO@x.it;capo tribu;1;apache;\n' +
+        'giulia@x.it;Capo fascia;Settimana 1;;Medie\n' +
+        'nessuno@x.it;Capo tribù;1;;\n' +
+        'mario@x.it;Cuoco;;Apache;\n',
+    )
+    const r = interpretaIncarichi(righe, rif)
+    expect(r[0].incarico).toEqual({ profilo_id: 'p1', ruolo_id: 'r1', settimana_id: 's1', valido_dal: '2027-06-14', valido_al: '2027-06-18', fascia_id: 'f1', tribu_id: 't1' })
+    expect(r[1].incarico?.fascia_id).toBe('f1')
+    expect(r[2].errori[0]).toMatch(/deve prima registrarsi/)
+    expect(r[3].errori).toEqual(expect.arrayContaining(['Ruolo sconosciuto: Cuoco', 'Per assegnare una tribù indica anche la settimana']))
+  })
+
+  it('esportazione e importazione sono compatibili, e i doppioni vengono riconosciuti', () => {
+    const r = interpretaIncarichi(leggiCSV('Email;Ruolo;Settimana;Tribù\nmario@x.it;Capo tribù;1;Apache\n'), rif)
+    const esistenti = [r[0].incarico!]
+    const di_nuovo = interpretaIncarichi(leggiCSV(incarichiCSV(esistenti, rif)), rif, esistenti)
+    expect(di_nuovo).toHaveLength(1)
+    expect(di_nuovo[0].errori).toEqual([])
+    expect(di_nuovo[0].doppione).toBe(true)
+  })
+})
