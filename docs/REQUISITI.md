@@ -155,21 +155,27 @@ Login: email + password oppure Google. Un account famiglia può avere più genit
 | GitHub Pages | 100 GB/mese di banda, 1 GB di sito | Nessuno per un'app statica | — |
 | Pagamenti | Stripe/Satispay hanno commissioni per transazione | Non sono costi della piattaforma | Da decidere chi le sostiene; contanti/bonifico restano gratuiti |
 
-## 9. Milestone (8 dicembre 2026 → 28 febbraio 2027)
+## 9. Milestone (8 → 24 dicembre 2026)
 
-M0–M3 sono state completate in anticipo, l'8 dicembre. Il piano da M4 in poi tiene conto dei nuovi requisiti (§4.5–4.11).
+M0–M3 sono state completate in anticipo l'8 dicembre. Su richiesta di Ambrogio il resto è anticipato per **finire entro Natale**; la presentazione alla comunità resta libera da fissare.
 
 | # | Periodo | Contenuto | Stato |
 |---|---|---|---|
 | **M0** | 8 dic | Repository, schema database, login, ruoli e permessi, design chiaro/scuro | ✅ fatto |
 | **M1** | 8 dic | Configurazione estate, account famiglia, iscrizione online | ✅ fatto |
 | **M2** | 8 dic | Segreteria: conferme, pagamenti, ricevute, tessere, blocco settimane, lista d'attesa, magliette; candidature animatori | ✅ fatto |
-| **M3** | 8 dic | Tribù (manuale + automatica), presenze NFC/QR all'ingresso, uscite anticipate, piscina/gite/piedibus, pasti; incarichi settimanali con CSV | ✅ fatto |
-| **M4** | 9 – 31 dic | Bar con credito e limiti, classifica live integrata (solo capi fascia), catechismo (gruppi, eventi, documenti) | |
-| **M5** | 1 – 15 gen | Comunicazioni: bacheca avvisi con conferma di lettura, email, notifiche push, Telegram, link WhatsApp; pulsante emergenza; diete e richiesta "in bianco" con orario limite; deleghe con data di nascita | |
-| **M6** | 16 – 31 gen | Moduli e firme online (attivabili dal don), email con copia firmata; cruscotto numeri; esportazione contabile e attestazioni per bonus INPS | |
-| **M7** | 1 – 15 feb | Animatori e volontari: calendario personale, formazione, note e valutazioni (a scelta del don), volontari adulti con turni; oggetti smarriti, sondaggi, feedback | |
-| **M8** | 16 – 28 feb | Pagamenti online Stripe/Satispay, documenti GDPR, dati demo, rifinitura, prova con il don, presentazione | |
+| **M3** | 8 dic | Tribù (manuale + automatica), presenze NFC/QR all'ingresso, uscite anticipate, piscina/gite/piedibus, pasti; incarichi settimanali con CSV; menu laterale a sezioni, cruscotto, registro pagamenti | ✅ fatto |
+| **M4** | 9 – 12 dic | Bar con credito e limiti, classifica live integrata (solo capi fascia), catechismo (gruppi, eventi, documenti) | |
+| **M5** | 13 – 16 dic | Comunicazioni: bacheca avvisi con conferma di lettura, email, notifiche push, Telegram, link WhatsApp; pulsante emergenza; diete e richiesta "in bianco" con orario limite; deleghe con data di nascita | |
+| **M6** | 17 – 19 dic | Moduli e firme online (attivabili dal don), email con copia firmata; esportazione contabile e attestazioni per bonus INPS | |
+| **M7** | 20 – 22 dic | Animatori e volontari: calendario personale, formazione, note e valutazioni (a scelta del don), volontari adulti con turni; oggetti smarriti, sondaggi, feedback | |
+| **M8** | 23 – 24 dic | Pagamenti online Stripe/Satispay, documenti GDPR, dati demo, rifinitura, prova con il don | |
+
+Cose che servono da Ambrogio per stare nei tempi (non le può fare Claude):
+- **Email (M5)**: account gratuito Resend e dominio (quello su Register) per spedire dalle email dell'oratorio.
+- **Telegram (M5)**: creare il bot con @BotFather (2 minuti) e passare il token.
+- **Pagamenti online (M8)**: account Stripe e/o Satispay Business intestati all'oratorio. Se non sono pronti entro il 23, i pagamenti online si attivano dopo Natale senza bloccare il resto.
+- **GDPR (M8)**: conferma del titolare del trattamento con il don.
 
 Tutto resta gratuito: email con il piano gratuito di Resend (circa 3.000 al mese e 100 al giorno, da riverificare quando si attiva), push e Telegram senza costi, WhatsApp solo con invio manuale.
 Rischio principale: M5 e M6 dipendono dall'invio di email. Con 1000 ragazzi il limite giornaliero non basta nei giorni di apertura delle iscrizioni, quindi gli avvisi di massa passano da push, Telegram e bacheca, e le email restano per ricevute e moduli firmati. In alternativa si usa l'SMTP della parrocchia.

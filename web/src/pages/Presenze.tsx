@@ -1,6 +1,6 @@
 import { Camera, CheckCircle2, DoorOpen, LogIn, Nfc, Printer, ScanLine, Search, XCircle } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { AreaTesto, Avviso, Bottone, Caricamento, Campo, Etichetta, Modale, Scheda, Schede, Selezione, Statistica, Titolo, Vuoto } from '../components/ui'
+import { AreaTesto, Avviso, Bottone, Caricamento, Campo, Etichetta, Modale, Scheda, Selezione, Statistica, Titolo, Vuoto } from '../components/ui'
 import { ok, useCarica } from '../lib/dati'
 import { traduciErrore } from '../lib/errori'
 import { caricaEstate, type DatiEstate } from '../lib/estate'
@@ -47,7 +47,6 @@ type Esito = { tipo: 'ok' | 'gia' | 'errore' | 'uscita'; titolo: string; dettagl
 export function Presenze() {
   const [giorno, setGiorno] = useState(oggiISO())
   const { dati, caricamento, errore, ricarica, setDati } = useCarica(() => carica(giorno), [giorno])
-  const [scheda, setScheda] = useState<'ingressi' | 'elenchi'>('ingressi')
   const [modo, setModo] = useState<'ingresso' | 'uscita'>('ingresso')
   const [esito, setEsito] = useState<Esito | null>(null)
   const [uscita, setUscita] = useState<IscR | null>(null)
@@ -109,14 +108,12 @@ export function Presenze() {
   return (
     <>
       <Titolo sotto={settimana ? `${settimana.nome} · ${data(giorno, { weekday: 'long', day: 'numeric', month: 'long' })}` : 'Nessuna settimana di oratorio in questa data'}>
-        Presenze
+        Ingresso
       </Titolo>
       <div className="mb-4 flex flex-wrap items-end gap-3">
         <Campo id="pg" etichetta="Giorno" type="date" value={giorno} onChange={(e) => setGiorno(e.target.value)} />
       </div>
-      <Schede attiva={scheda} onCambia={setScheda} schede={[{ id: 'ingressi', etichetta: 'Ingressi e uscite' }, { id: 'elenchi', etichetta: 'Piscina, gite, piedibus' }]} />
-
-      {scheda === 'elenchi' ? <Elenchi dati={dati} giorno={giorno} attesi={attesi} /> : !settimana ? (
+      {!settimana ? (
         <Vuoto titolo="Nessuna settimana in questa data">Scegli un giorno compreso in una settimana di oratorio.</Vuoto>
       ) : (
         <>
@@ -378,5 +375,28 @@ function Elenchi({ dati, giorno, attesi }: { dati: Dati; giorno: string; attesi:
         )}
       </Scheda>
     </div>
+  )
+}
+
+/** Pagina: elenchi stampabili del giorno (gite, piscina, piedibus). */
+export function ElenchiGiorno() {
+  const [giorno, setGiorno] = useState(oggiISO())
+  const { dati, caricamento, errore } = useCarica(() => carica(giorno), [giorno])
+  const attesi = useMemo(() => {
+    if (!dati) return []
+    const ids = new Set(dati.settimanaIsc.map((x) => x.iscrizione_id))
+    return dati.iscrizioni.filter((i) => ids.has(i.id)).sort((a, b) => a.ragazzo.cognome.localeCompare(b.ragazzo.cognome))
+  }, [dati])
+  if (caricamento && !dati) return <Caricamento />
+  if (errore) return <Avviso tipo="errore">{errore}</Avviso>
+  if (!dati?.edizione) return <Vuoto titolo="Nessuna estate configurata" />
+  return (
+    <>
+      <Titolo sotto={data(giorno, { weekday: 'long', day: 'numeric', month: 'long' })}>Gite, piscina, piedibus</Titolo>
+      <div className="mb-4 print:hidden">
+        <Campo id="eg" etichetta="Giorno" type="date" value={giorno} onChange={(e) => setGiorno(e.target.value)} />
+      </div>
+      <Elenchi dati={dati} giorno={giorno} attesi={attesi} />
+    </>
   )
 }

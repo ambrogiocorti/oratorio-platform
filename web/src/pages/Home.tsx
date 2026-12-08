@@ -1,9 +1,13 @@
 import { ArrowRight } from 'lucide-react'
 import { Link } from 'react-router'
 import { Icona } from '../components/Icona'
-import { Scheda, Titolo } from '../components/ui'
-import { vociVisibili } from '../lib/menu'
+import { Scheda, Statistica, Titolo } from '../components/ui'
+import { ok, useCarica } from '../lib/dati'
+import { caricaEstate } from '../lib/estate'
+import { euro, oggiISO } from '../lib/formato'
+import { menuRaggruppato } from '../lib/menu'
 import { useSessione } from '../lib/sessione'
+import { supabase } from '../lib/supabase'
 
 function saluto(ora = new Date().getHours()) {
   if (ora < 13) return 'Buongiorno'
@@ -11,23 +15,68 @@ function saluto(ora = new Date().getHours()) {
   return 'Buonasera'
 }
 
+type Numeri = { confermate?: number; daConfermare?: number; incassato?: number; incassatoOggi?: number; presentiOggi?: number; candidature?: number }
+
+/** Numeri principali, ciascuno solo se l'utente ha il permesso di vederlo. */
+async function caricaNumeri(permessi: ReadonlySet<string>): Promise<Numeri> {
+  const n: Numeri = {}
+  const e = await caricaEstate()
+  const lavori: Promise<void>[] = []
+  if (e.edizione && (permessi.has('iscrizioni.gestisci') || permessi.has('persone.leggi'))) {
+    lavori.push((async () => {
+      const r = ok(await supabase!.from('iscrizioni').select('stato').eq('edizione_id', e.edizione!.id)) as { stato: string }[]
+      n.confermate = r.filter((x) => x.stato === 'confermata').length
+      n.daConfermare = r.filter((x) => x.stato === 'richiesta').length
+    })())
+  }
+  if (permessi.has('pagamenti.gestisci')) {
+    lavori.push((async () => {
+      const r = ok(await supabase!.from('pagamenti').select('importo, pagato_il')) as { importo: number; pagato_il: string }[]
+      n.incassato = r.reduce((s, p) => s + Number(p.importo), 0)
+      n.incassatoOggi = r.filter((p) => p.pagato_il === oggiISO()).reduce((s, p) => s + Number(p.importo), 0)
+    })())
+  }
+  if (permessi.has('presenze.registra')) {
+    lavori.push((async () => {
+      const { count } = await supabase!.from('presenze').select('id', { count: 'exact', head: true }).eq('data', oggiISO())
+      n.presentiOggi = count ?? 0
+    })())
+  }
+  if (e.edizione && permessi.has('animatori.gestisci')) {
+    lavori.push((async () => {
+      const { count } = await supabase!.from('candidature_animatori').select('id', { count: 'exact', head: true }).eq('edizione_id', e.edizione!.id).eq('stato', 'inviata')
+      n.candidature = count ?? 0
+    })())
+  }
+  await Promise.all(lavori)
+  return n
+}
+
 export function Home() {
   const { profilo, permessi, famigliaId } = useSessione()
-  const sezioni = vociVisibili(permessi, famigliaId !== null).filter((v) => v.percorso !== '/')
+  const { gruppi } = menuRaggruppato(permessi, famigliaId !== null)
   const staff = permessi.size > 0
+  const { dati: numeri } = useCarica(() => (staff ? caricaNumeri(permessi) : Promise.resolve({} as Numeri)), [staff, permessi])
+
+  const schede: { etichetta: string; valore: string | number; nota?: string; link: string }[] = []
+  if (numeri?.daConfermare !== undefined) schede.push({ etichetta: 'Da confermare', valore: numeri.daConfermare, nota: 'iscrizioni in attesa', link: '/iscrizioni' })
+  if (numeri?.confermate !== undefined) schede.push({ etichetta: 'Iscritti confermati', valore: numeri.confermate, link: '/iscrizioni' })
+  if (numeri?.presentiOggi !== undefined) schede.push({ etichetta: 'Presenti oggi', valore: numeri.presentiOggi, link: '/presenze' })
+  if (numeri?.incassatoOggi !== undefined) schede.push({ etichetta: 'Incassato oggi', valore: euro(numeri.incassatoOggi), nota: `totale ${euro(numeri.incassato ?? 0)}`, link: '/pagamenti' })
+  if (numeri?.candidature !== undefined) schede.push({ etichetta: 'Candidature', valore: numeri.candidature, nota: 'animatori da valutare', link: '/animatori' })
 
   return (
     <>
-      <Titolo sotto={staff ? 'Ecco le sezioni a cui hai accesso.' : 'Benvenuto nella piattaforma dell’oratorio.'}>
+      <Titolo sotto={staff ? 'Il riepilogo di oggi e le sezioni a cui hai accesso.' : 'Benvenuto nella piattaforma dell’oratorio.'}>
         {saluto()}
         {profilo?.nome ? `, ${profilo.nome}` : ''}
       </Titolo>
 
-      {!famigliaId && (
+      {!famigliaId && !staff && (
         <Scheda className="mb-6 border-brand-ink/25 bg-brand-tint">
           <h2 className="text-lg font-bold">Sei un genitore?</h2>
           <p className="mt-1 text-ink-2">
-            Crea il profilo della tua famiglia per aggiungere i figli e iscriverli all’oratorio estivo e al catechismo.
+            Crea il profilo della tua famiglia per aggiungere i figli e iscriverli all’oratorio estivo.
           </p>
           <Link to="/famiglia" className="mt-4 inline-flex items-center gap-2 font-semibold text-brand-ink hover:underline">
             Crea la famiglia <ArrowRight className="h-4 w-4" />
@@ -35,25 +84,38 @@ export function Home() {
         </Scheda>
       )}
 
-      {sezioni.length > 0 && (
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {sezioni.map((s) => (
-            <Link
-              key={s.percorso}
-              to={s.percorso}
-              className="group flex items-start gap-4 rounded-xl border border-line bg-surface p-5 transition hover:border-brand-ink/40 hover:shadow-sm"
-            >
-              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-brand-tint text-brand-ink">
-                <Icona nome={s.icona} className="h-5 w-5" />
-              </span>
-              <span className="min-w-0">
-                <span className="block font-semibold text-ink">{s.etichetta}</span>
-                <span className="block text-sm text-ink-3">{s.inArrivo ? `In arrivo (${s.inArrivo})` : 'Apri'}</span>
-              </span>
+      {schede.length > 0 && (
+        <div className="mb-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+          {schede.map((s) => (
+            <Link key={s.etichetta} to={s.link} className="transition hover:-translate-y-0.5">
+              <Statistica etichetta={s.etichetta} valore={s.valore} nota={s.nota} />
             </Link>
           ))}
         </div>
       )}
+
+      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        {gruppi.map((g) => (
+          <Scheda key={g.id}>
+            <div className="mb-3 flex items-center gap-2 text-sm font-semibold tracking-wide text-ink-3 uppercase">
+              <Icona nome={g.icona} className="h-4 w-4" /> {g.etichetta}
+            </div>
+            <ul className="flex flex-col">
+              {g.voci.map((v) => (
+                <li key={v.percorso}>
+                  <Link to={v.percorso} className="group flex items-center gap-3 rounded-lg px-2 py-2 hover:bg-surface-2">
+                    <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-brand-tint text-brand-ink">
+                      <Icona nome={v.icona} className="h-4 w-4" />
+                    </span>
+                    <span className="flex-1 font-medium">{v.etichetta}</span>
+                    <ArrowRight className="h-4 w-4 text-ink-3 opacity-0 transition group-hover:opacity-100" />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </Scheda>
+        ))}
+      </div>
     </>
   )
 }

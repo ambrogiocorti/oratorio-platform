@@ -1,6 +1,6 @@
 import { Download, FileSpreadsheet, Pencil, Plus, Trash2, Upload } from 'lucide-react'
 import { useMemo, useRef, useState, type FormEvent } from 'react'
-import { AreaTesto, Avviso, Bottone, Caricamento, Campo, Etichetta, Modale, Scheda, Schede, Selezione, Spunta, Tabella, Titolo, Vuoto } from '../components/ui'
+import { AreaTesto, Avviso, Bottone, Caricamento, Campo, Etichetta, Modale, Scheda, Selezione, Spunta, Tabella, Titolo, Vuoto } from '../components/ui'
 import { leggiCSV, scaricaCSV } from '../lib/csv'
 import { ok, useCarica } from '../lib/dati'
 import { traduciErrore } from '../lib/errori'
@@ -44,17 +44,34 @@ async function allineaTribu(i: Incarico, nomeRuolo: string) {
   ))
 }
 
-export function Ruoli() {
-  const { dati, caricamento, errore, ricarica } = useCarica(carica, [])
-  const [scheda, setScheda] = useState<'incarichi' | 'ruoli'>('incarichi')
+function useDatiRuoli() {
+  return useCarica(carica, [])
+}
+
+/** Pagina: chi fa cosa, settimana per settimana (con CSV). */
+export function PaginaIncarichi() {
+  const { dati, caricamento, errore, ricarica } = useDatiRuoli()
   if (caricamento && !dati) return <Caricamento />
   if (errore) return <Avviso tipo="errore">{errore}</Avviso>
   if (!dati) return null
   return (
     <>
-      <Titolo sotto="Chi fa cosa, settimana per settimana. Gli incarichi legati a una settimana scadono da soli.">Ruoli e persone</Titolo>
-      <Schede attiva={scheda} onCambia={setScheda} schede={[{ id: 'incarichi', etichetta: 'Incarichi' }, { id: 'ruoli', etichetta: 'Ruoli e permessi' }]} />
-      {scheda === 'incarichi' ? <Incarichi dati={dati} ricarica={ricarica} /> : <RuoliPermessi dati={dati} ricarica={ricarica} />}
+      <Titolo sotto="Chi fa cosa, settimana per settimana. Gli incarichi legati a una settimana scadono da soli.">Incarichi settimanali</Titolo>
+      <Incarichi dati={dati} ricarica={ricarica} />
+    </>
+  )
+}
+
+/** Pagina: ruoli e permessi. */
+export function Ruoli() {
+  const { dati, caricamento, errore, ricarica } = useDatiRuoli()
+  if (caricamento && !dati) return <Caricamento />
+  if (errore) return <Avviso tipo="errore">{errore}</Avviso>
+  if (!dati) return null
+  return (
+    <>
+      <Titolo sotto="Cosa può fare ogni ruolo. Le persone si assegnano da Incarichi settimanali.">Ruoli e permessi</Titolo>
+      <RuoliPermessi dati={dati} ricarica={ricarica} />
     </>
   )
 }

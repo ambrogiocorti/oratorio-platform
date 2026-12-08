@@ -1,12 +1,12 @@
 import {
-  BadgeCheck, BookOpen, CalendarDays, ClipboardList, Coffee, Flag, Hand, Home, ScanLine, Settings, ShieldCheck, Sun, Trophy, Users, Utensils,
+  BadgeCheck, BookOpen, CreditCard, Euro, ListChecks, CalendarDays, ClipboardList, Coffee, Flag, Hand, Home, ScanLine, Settings, ShieldCheck, Sun, Trophy, Users, Utensils,
   type LucideIcon,
 } from 'lucide-react'
 
 const ICONE: Record<string, LucideIcon> = {
   home: Home, users: Users, clipboard: ClipboardList, flag: Flag, scan: ScanLine, utensils: Utensils,
   coffee: Coffee, trophy: Trophy, book: BookOpen, shield: ShieldCheck, settings: Settings,
-  sun: Sun, calendar: CalendarDays, badge: BadgeCheck, hand: Hand,
+  sun: Sun, calendar: CalendarDays, badge: BadgeCheck, hand: Hand, euro: Euro, card: CreditCard, list: ListChecks,
 }
 
 export function Icona({ nome, className }: { nome: string; className?: string }) {
