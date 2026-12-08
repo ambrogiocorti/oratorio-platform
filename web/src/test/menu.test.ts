@@ -5,13 +5,13 @@ const percorsi = (perm: string[], fam = false) => vociVisibili(new Set(perm), fa
 
 describe('menu per ruolo', () => {
   it('un utente senza famiglia vede la home e la candidatura animatori', () => {
-    expect(percorsi([])).toEqual(['/', '/candidatura'])
+    expect(percorsi([])).toEqual(['/', '/bacheca', '/candidatura'])
   })
   it('un genitore con famiglia vede famiglia e iscrizione ma nulla dello staff', () => {
-    expect(percorsi([], true)).toEqual(['/', '/famiglia', '/iscrizione', '/catechismo-famiglia', '/bar-famiglia', '/candidatura'])
+    expect(percorsi([], true)).toEqual(['/', '/bacheca', '/famiglia', '/iscrizione', '/pasto-bianco', '/catechismo-famiglia', '/bar-famiglia', '/candidatura'])
   })
   it('chi è già nello staff non vede la candidatura', () => {
-    expect(percorsi(['presenze.registra'])).toEqual(['/', '/presenze', '/elenchi'])
+    expect(percorsi(['presenze.registra'])).toEqual(['/', '/bacheca', '/presenze', '/elenchi'])
   })
   it('la segreteria vede iscrizioni ma non la configurazione', () => {
     const p = percorsi(['iscrizioni.gestisci', 'pagamenti.gestisci', 'persone.leggi'])
@@ -36,7 +36,7 @@ describe('menu laterale a sezioni', () => {
   it('il don vede i sottomenu senza voci vuote', () => {
     const don = ['configurazione.gestisci', 'ruoli.gestisci', 'iscrizioni.gestisci', 'presenze.registra']
     const m = menuRaggruppato(new Set(don), false)
-    expect(m.principali.map((v) => v.percorso)).toEqual(['/'])
+    expect(m.principali.map((v) => v.percorso)).toEqual(['/', '/bacheca'])
     expect(m.gruppi.map((g) => g.id)).toEqual(['iscrizioni', 'giornata', 'staff', 'impostazioni'])
   })
   it('un genitore vede solo il sottomenu famiglia', () => {
@@ -51,9 +51,17 @@ describe('M4: bar, classifica, catechismo', () => {
     expect(percorsi(['classifica.gestisci'])).toContain('/classifica')
   })
   it('il barista vede solo la cassa', () => {
-    expect(percorsi(['bar.cassa'])).toEqual(['/', '/bar'])
+    expect(percorsi(['bar.cassa'])).toEqual(['/', '/bacheca', '/bar'])
   })
   it('il catechista vede solo il suo gruppo', () => {
-    expect(percorsi(['catechismo.gruppo'])).toEqual(['/', '/mio-gruppo'])
+    expect(percorsi(['catechismo.gruppo'])).toEqual(['/', '/bacheca', '/mio-gruppo'])
+  })
+})
+
+describe('M5: avvisi', () => {
+  it('la bacheca la vedono tutti, la pubblicazione solo chi gestisce gli avvisi', () => {
+    expect(percorsi([])).toContain('/bacheca')
+    expect(percorsi(['presenze.registra'])).not.toContain('/avvisi')
+    expect(percorsi(['avvisi.gestisci'])).toContain('/avvisi')
   })
 })

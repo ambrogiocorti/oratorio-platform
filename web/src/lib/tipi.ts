@@ -82,6 +82,8 @@ export type DatiSanitari = {
   farmaci: string | null
   note_sanitarie: string | null
   codice_fiscale: string | null
+  senza_glutine?: boolean
+  vegetariana?: boolean
 }
 
 export type Relazione = 'madre' | 'padre' | 'tutore' | 'delegato'
@@ -94,6 +96,7 @@ export type Contatto = {
   telefono: string | null
   email: string | null
   delegato_ritiro: boolean
+  data_nascita?: string | null
 }
 
 export type StatoIscrizione = 'richiesta' | 'confermata' | 'annullata'
@@ -245,4 +248,28 @@ export type Evento = {
   iscrizione_aperta: boolean
   gruppi: string[] | null
   allegati: { nome: string; url: string }[]
+}
+
+export type Destinatari = 'tutti' | 'famiglie' | 'staff'
+export type AvvisoBacheca = {
+  id: string
+  oratorio_id: string
+  titolo: string
+  testo: string
+  link: string | null
+  destinatari: Destinatari
+  fascia_id: string | null
+  settimana_id: string | null
+  importante: boolean
+  richiede_conferma: boolean
+  visibile_fino: string | null
+  pubblicato_da: string | null
+  created_at: string
+}
+export type CanaliOratorio = {
+  canale_whatsapp: string | null
+  canale_telegram: string | null
+  telefono_segreteria: string | null
+  whatsapp_segreteria: string | null
+  email_segreteria: string | null
 }
