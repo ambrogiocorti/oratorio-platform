@@ -279,3 +279,36 @@ describe('sondaggi', () => {
     expect(riassuntoDomanda({ id: 't', testo: '', tipo: 'testo' }, [{ t: 'Bello' }, { t: '' }])).toEqual({ tipo: 'testo', risposte: 1, testi: ['Bello'] })
   })
 })
+
+import { domandeMancanti, MODELLI_MODULO, nuovoCampo, testoRisposta, type Campo } from '../lib/moduli'
+
+describe('moduli stile Google Forms', () => {
+  const campi: Campo[] = [
+    { id: 't', tipo: 'titolo', etichetta: 'Sezione' },
+    { id: 'a', tipo: 'accetto', etichetta: 'Accetto', obbligatorio: true },
+    { id: 'b', tipo: 'breve', etichetta: 'Scuola', obbligatorio: true },
+    { id: 'c', tipo: 'caselle', etichetta: 'Giorni', obbligatorio: true, opzioni: ['Lun', 'Mar'] },
+    { id: 'd', tipo: 'paragrafo', etichetta: 'Note' },
+  ]
+  it('trova le domande obbligatorie senza risposta', () => {
+    expect(domandeMancanti(campi, {}).map((c) => c.id)).toEqual(['a', 'b', 'c'])
+    expect(domandeMancanti(campi, { a: false, b: '', c: [] }).map((c) => c.id)).toEqual(['a', 'b', 'c'])
+    expect(domandeMancanti(campi, { a: true, b: 'Manzoni', c: ['Lun'] })).toEqual([])
+  })
+  it('scrive le risposte in modo leggibile', () => {
+    expect(testoRisposta(campi[1], true)).toBe('Accettato')
+    expect(testoRisposta({ id: 's', tipo: 'si_no', etichetta: 'x' }, false)).toBe('No')
+    expect(testoRisposta(campi[3], ['Lun', 'Mar'])).toBe('Lun, Mar')
+    expect(testoRisposta(campi[2], undefined)).toBe('')
+  })
+  it('crea domande nuove con id diversi e opzioni dove servono', () => {
+    const a = nuovoCampo('scelta'), b = nuovoCampo('titolo')
+    expect(a.id).not.toBe(b.id)
+    expect(a.opzioni).toEqual(['Opzione 1'])
+    expect(b.obbligatorio).toBe(false)
+  })
+  it('ha i modelli per privacy, oratorio estivo e catechismo', () => {
+    expect(MODELLI_MODULO.map((m) => m.ambito)).toEqual(['generale', 'estate', 'catechismo'])
+    for (const m of MODELLI_MODULO) for (const c of m.campi) expect(c.etichetta.length).toBeGreaterThan(0)
+  })
+})
