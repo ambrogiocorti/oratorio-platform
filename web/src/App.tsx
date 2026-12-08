@@ -27,6 +27,8 @@ import { BarCassa, BarFamiglia, BarListino, BarRicariche } from './pages/Bar'
 import { Classifica } from './pages/Classifica'
 import { Bacheca, GestioneAvvisi } from './pages/Bacheca'
 import { PastoBianco } from './pages/PastoBianco'
+import { CopiaModulo, GestioneModuli, ModuliFamiglia } from './pages/Moduli'
+import { Attestazione } from './pages/Attestazione'
 import { CatechismoFamiglia, CatechismoGruppi, Eventi, MioGruppo } from './pages/Catechismo'
 
 const PAGINE: Record<string, () => React.JSX.Element | null> = {
@@ -49,6 +51,8 @@ const PAGINE: Record<string, () => React.JSX.Element | null> = {
   '/bacheca': Bacheca,
   '/avvisi': GestioneAvvisi,
   '/pasto-bianco': PastoBianco,
+  '/moduli': GestioneModuli,
+  '/moduli-famiglia': ModuliFamiglia,
   '/bar': BarCassa,
   '/bar/ricariche': BarRicariche,
   '/bar/listino': BarListino,
@@ -72,6 +76,9 @@ function Rotte() {
         <Route path="nuova-password" element={<NuovaPassword />} />
         {/* stampabili: la ricevuta la vede chi può leggere il pagamento (famiglia o segreteria, via RLS) */}
         <Route path="ricevuta/:id" element={<Ricevuta />} />
+        {/* copia del modulo firmato e attestazione spese: anche qui decide la RLS */}
+        <Route path="modulo/:id" element={<CopiaModulo />} />
+        <Route path="attestazione/:famigliaId/:anno" element={<Attestazione />} />
         {MENU.filter((v) => v.percorso !== '/').map((v) => {
           // la famiglia e la candidatura sono sempre raggiungibili
           const consentita = v.soloFamiglia || v.nascostaAlloStaff || puo(permessi, v.permessi)

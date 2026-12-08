@@ -6,6 +6,7 @@ import { aCSV, scaricaCSV } from '../lib/csv'
 import { ok, useCarica } from '../lib/dati'
 import { data, euro, oggiISO } from '../lib/formato'
 import { supabase } from '../lib/supabase'
+import { riepilogoMensile } from '../lib/contabilita'
 import type { MetodoPagamento, Pagamento } from '../lib/tipi'
 
 export const NOMI_METODI: Record<MetodoPagamento, string> = {
@@ -45,6 +46,16 @@ export function Pagamenti() {
     ))
   }
 
+  function esportaMesi() {
+    const metodi = Object.keys(NOMI_METODI) as MetodoPagamento[]
+    const fmt = (n: number) => n.toFixed(2).replace('.', ',')
+    scaricaCSV(`riepilogo-mensile-${oggiISO()}.csv`, aCSV(
+      ['Mese', ...metodi.map((m) => NOMI_METODI[m]), 'Totale'],
+      riepilogoMensile(righe).map((r) => [r.mese, ...metodi.map((m) => fmt(r.perMetodo[m] ?? 0)),
+        fmt(Object.values(r.perMetodo).reduce((s, x) => s + x, 0))]),
+    ))
+  }
+
   return (
     <>
       <Titolo sotto="Tutti gli incassi registrati in segreteria e online. I rimborsi hanno importo negativo.">Pagamenti</Titolo>
@@ -64,7 +75,8 @@ export function Pagamenti() {
         <Campo id="pd" etichetta="Dal" type="date" value={dal} onChange={(e) => setDal(e.target.value)} />
         <Campo id="pa" etichetta="Al" type="date" value={al} onChange={(e) => setAl(e.target.value)} />
         <Campo id="pc" etichetta="Cerca" placeholder="Famiglia o causale" value={cerca} onChange={(e) => setCerca(e.target.value)} />
-        <Bottone variante="secondario" className="ml-auto h-11" onClick={esporta}><Download className="h-4 w-4" /> Esporta per la contabilità</Bottone>
+        <Bottone variante="secondario" className="ml-auto h-11" onClick={esporta}><Download className="h-4 w-4" /> Esporta movimenti</Bottone>
+        <Bottone variante="secondario" className="h-11" onClick={esportaMesi}><Download className="h-4 w-4" /> Riepilogo mensile</Bottone>
       </div>
       {righe.length === 0 ? <Vuoto titolo="Nessun pagamento">I pagamenti si registrano dalla scheda di ogni iscrizione.</Vuoto> : (
         <Tabella>

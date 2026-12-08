@@ -238,3 +238,34 @@ describe('canali', () => {
     expect(testoAvviso({ titolo: 'Gita', testo: 'Alle 8', link: null }, 'https://x.it/')).toBe('*Gita*\n\nAlle 8\n\nBacheca dell\'oratorio: https://x.it/')
   })
 })
+
+import { pagamentiCentroEstivo, riepilogoMensile } from '../lib/contabilita'
+import { statoModuli } from '../lib/moduli'
+import type { FirmaModulo, Modulo } from '../lib/tipi'
+
+describe('contabilità', () => {
+  it('le ricariche del bar non entrano nell\'attestazione', () => {
+    expect(pagamentiCentroEstivo([{ causale: 'Estate 2027' }, { causale: 'Bar: credito di Luca' }])).toEqual([{ causale: 'Estate 2027' }])
+  })
+  it('riepilogo per mese e metodo', () => {
+    expect(riepilogoMensile([
+      { pagato_il: '2027-06-03', metodo: 'contanti', importo: 45 }, { pagato_il: '2027-06-10', metodo: 'contanti', importo: 45.1 },
+      { pagato_il: '2027-05-30', metodo: 'bonifico', importo: 90 },
+    ])).toEqual([{ mese: '2027-05', perMetodo: { bonifico: 90 } }, { mese: '2027-06', perMetodo: { contanti: 90.1 } }])
+  })
+})
+
+describe('moduli', () => {
+  const m = (id: string, versione: number, obbligatorio = true) => ({ id, versione, obbligatorio, attivo: true }) as Modulo
+  const f = (modulo_id: string, versione: number, revocata_at: string | null = null) =>
+    ({ id: modulo_id + versione, modulo_id, ragazzo_id: 'r', versione, revocata_at }) as FirmaModulo
+  it('una firma della versione vecchia non basta', () => {
+    const s = statoModuli([m('a', 2), m('b', 1)], [f('a', 1), f('b', 1)], 'r')
+    expect(s.firme.get('a')?.aggiornata).toBe(false)
+    expect(s.firme.get('b')?.aggiornata).toBe(true)
+    expect(s.mancantiObbligatori).toBe(1)
+  })
+  it('le firme revocate non contano', () => {
+    expect(statoModuli([m('a', 1)], [f('a', 1, '2027-01-01')], 'r').mancantiObbligatori).toBe(1)
+  })
+})

@@ -86,8 +86,17 @@ type Contatti = {
   canale_whatsapp: string | null
   canale_telegram: string | null
   bianco_entro: string
+  ente_nome: string | null
+  ente_codice_fiscale: string | null
+  ente_indirizzo: string | null
 }
-const CAMPI_CANALI: { chiave: Exclude<keyof Contatti, 'bianco_entro'>; etichetta: string; tipo: string; aiuto?: string }[] = [
+type CampoTesto = Exclude<keyof Contatti, 'bianco_entro'>
+const CAMPI_ENTE: { chiave: CampoTesto; etichetta: string; tipo: string; aiuto?: string }[] = [
+  { chiave: 'ente_nome', etichetta: 'Ente (intestazione di attestazioni e moduli)', tipo: 'text', aiuto: 'es. Parrocchia Santa Maria Assunta' },
+  { chiave: 'ente_codice_fiscale', etichetta: 'Codice fiscale dell’ente', tipo: 'text' },
+  { chiave: 'ente_indirizzo', etichetta: 'Indirizzo', tipo: 'text' },
+]
+const CAMPI_CANALI: { chiave: CampoTesto; etichetta: string; tipo: string; aiuto?: string }[] = [
   { chiave: 'telefono_segreteria', etichetta: 'Telefono della segreteria', tipo: 'tel' },
   { chiave: 'whatsapp_segreteria', etichetta: 'WhatsApp Business della segreteria', tipo: 'tel', aiuto: 'Il numero fisso usato con WhatsApp Business, con il prefisso (es. +39 02 1234567)' },
   { chiave: 'email_segreteria', etichetta: 'Email della segreteria', tipo: 'email' },
@@ -98,7 +107,7 @@ const CAMPI_CANALI: { chiave: Exclude<keyof Contatti, 'bianco_entro'>; etichetta
 function CanaliEPasti({ oratorioId }: { oratorioId: string }) {
   const { dati, setDati, errore } = useCarica(
     async () => ok(await supabase!.from('oratori')
-      .select('telefono_segreteria, whatsapp_segreteria, email_segreteria, canale_whatsapp, canale_telegram, bianco_entro')
+      .select('telefono_segreteria, whatsapp_segreteria, email_segreteria, canale_whatsapp, canale_telegram, bianco_entro, ente_nome, ente_codice_fiscale, ente_indirizzo')
       .eq('id', oratorioId).single()) as Contatti,
     [oratorioId],
   )
@@ -107,7 +116,7 @@ function CanaliEPasti({ oratorioId }: { oratorioId: string }) {
   if (!dati) return null
   async function salva(e: FormEvent) {
     e.preventDefault()
-    const riga = Object.fromEntries(CAMPI_CANALI.map((c) => [c.chiave, dati![c.chiave]?.trim() || null]))
+    const riga = Object.fromEntries([...CAMPI_CANALI, ...CAMPI_ENTE].map((c) => [c.chiave, dati![c.chiave]?.trim() || null]))
     const { error } = await supabase!.from('oratori').update({ ...riga, bianco_entro: dati!.bianco_entro }).eq('id', oratorioId)
     setEsito(error ? { tipo: 'errore', testo: traduciErrore(error.message) } : { tipo: 'ok', testo: 'Salvato.' })
   }
@@ -118,6 +127,14 @@ function CanaliEPasti({ oratorioId }: { oratorioId: string }) {
         <p className="mt-1 text-sm text-ink-3">Compaiono in bacheca, così le famiglie sanno dove seguire l’oratorio e come scrivere alla segreteria.</p>
         <div className="mt-5 grid gap-4">
           {CAMPI_CANALI.map((c) => (
+            <Campo key={c.chiave} id={c.chiave} etichetta={c.etichetta} type={c.tipo} aiuto={c.aiuto} value={dati[c.chiave] ?? ''}
+              onChange={(e) => setDati({ ...dati, [c.chiave]: e.target.value })} />
+          ))}
+        </div>
+        <h2 className="mt-8 font-bold">Dati dell’ente</h2>
+        <p className="mt-1 text-sm text-ink-3">Compaiono sulle attestazioni di spesa per il bonus INPS e sulle copie dei moduli firmati.</p>
+        <div className="mt-4 grid gap-4">
+          {CAMPI_ENTE.map((c) => (
             <Campo key={c.chiave} id={c.chiave} etichetta={c.etichetta} type={c.tipo} aiuto={c.aiuto} value={dati[c.chiave] ?? ''}
               onChange={(e) => setDati({ ...dati, [c.chiave]: e.target.value })} />
           ))}

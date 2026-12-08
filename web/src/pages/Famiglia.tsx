@@ -121,6 +121,14 @@ function MiaFamiglia({ famigliaId }: { famigliaId: string }) {
             Vai all’iscrizione all’oratorio estivo →
           </Link>
         )}
+        {dati.ragazzi.length > 0 && (
+          <div className="mt-2 text-sm text-ink-3">
+            Attestazione delle spese per il bonus centri estivi INPS:{' '}
+            {[new Date().getFullYear() - 1, new Date().getFullYear()].map((a) => (
+              <Link key={a} to={`/attestazione/${famigliaId}/${a}`} className="mr-3 font-semibold text-brand-ink hover:underline">{a}</Link>
+            ))}
+          </div>
+        )}
       </section>
 
       <section>

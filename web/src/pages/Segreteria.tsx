@@ -385,6 +385,10 @@ function SchedaIscrizione({ iscrizione: i, dati, onChiudi, onCambiato }: {
         <section className="mt-6 rounded-xl border border-line p-4">
           <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
             <h3 className="font-bold">Pagamenti della famiglia</h3>
+            <a className="inline-flex items-center gap-1 text-sm text-brand-ink hover:underline" target="_blank" rel="noreferrer"
+              href={`${import.meta.env.BASE_URL}attestazione/${famigliaId}/${dati.edizione!.anno}`}>
+              <Printer className="h-3.5 w-3.5" /> Attestazione per bonus INPS
+            </a>
             <div className="text-sm">
               Questo ragazzo: <b>{euro(e.costo?.totale)}</b>{e.costo?.sconto ? ` (sconto ${euro(e.costo.sconto)})` : ''} · Famiglia: dovuto <b>{euro(e.saldo?.dovuto)}</b>, pagato <b>{euro(e.saldo?.pagato)}</b>,{' '}
               <span className={Number(e.saldo?.da_pagare) > 0 ? 'font-bold text-accent' : 'font-bold text-emerald-600'}>da pagare {euro(e.saldo?.da_pagare)}</span>

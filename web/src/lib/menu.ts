@@ -35,6 +35,7 @@ export const MENU: VoceMenu[] = [
   // famiglie
   { percorso: '/famiglia', gruppo: 'famiglia', etichetta: 'Figli e contatti', icona: 'users', soloFamiglia: true },
   { percorso: '/iscrizione', gruppo: 'famiglia', etichetta: 'Oratorio estivo', icona: 'sun', soloFamiglia: true },
+  { percorso: '/moduli-famiglia', gruppo: 'famiglia', etichetta: 'Moduli da firmare', icona: 'signature', soloFamiglia: true },
   { percorso: '/pasto-bianco', gruppo: 'famiglia', etichetta: 'Pasto in bianco', icona: 'soup', soloFamiglia: true },
   { percorso: '/catechismo-famiglia', gruppo: 'famiglia', etichetta: 'Catechismo ed eventi', icona: 'book', soloFamiglia: true },
   { percorso: '/bar-famiglia', gruppo: 'famiglia', etichetta: 'Credito bar', icona: 'coffee', soloFamiglia: true },
@@ -42,6 +43,7 @@ export const MENU: VoceMenu[] = [
   // segreteria
   { percorso: '/iscrizioni', gruppo: 'iscrizioni', etichetta: 'Iscritti', icona: 'clipboard', permessi: ['iscrizioni.gestisci', 'pagamenti.gestisci'] },
   { percorso: '/avvisi', gruppo: 'iscrizioni', etichetta: 'Pubblica avvisi', icona: 'megaphone', permessi: ['avvisi.gestisci'] },
+  { percorso: '/moduli', gruppo: 'iscrizioni', etichetta: 'Moduli e firme', icona: 'signature', permessi: ['moduli.gestisci'] },
   { percorso: '/pagamenti', gruppo: 'iscrizioni', etichetta: 'Pagamenti', icona: 'euro', permessi: ['pagamenti.gestisci'] },
   { percorso: '/tessere', gruppo: 'iscrizioni', etichetta: 'Tessere', icona: 'card', permessi: ['iscrizioni.gestisci'] },
   // la giornata in oratorio
