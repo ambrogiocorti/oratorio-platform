@@ -29,3 +29,17 @@ describe('menu per ruolo', () => {
     expect(p).not.toContain('/impostazioni')
   })
 })
+
+import { menuRaggruppato } from '../lib/menu'
+
+describe('menu a tendina', () => {
+  it('il don vede i sottomenu senza voci vuote', () => {
+    const don = ['configurazione.gestisci', 'ruoli.gestisci', 'iscrizioni.gestisci', 'presenze.registra']
+    const m = menuRaggruppato(new Set(don), false)
+    expect(m.principali.map((v) => v.percorso)).toEqual(['/'])
+    expect(m.gruppi.map((g) => g.id)).toEqual(['estate', 'gestione'])
+  })
+  it('un genitore vede solo il sottomenu famiglia', () => {
+    expect(menuRaggruppato(new Set(), true).gruppi.map((g) => g.id)).toEqual(['famiglia'])
+  })
+})

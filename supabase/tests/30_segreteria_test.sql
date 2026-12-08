@@ -65,6 +65,7 @@ select pg_temp.come('00000000-0000-0000-0000-0000000000c0');
 select approva_candidatura(:'cand');
 reset role;
 select pg_temp.come('00000000-0000-0000-0000-0000000000b1');
-select pg_temp.verifica((select 'presenze.registra' in (select miei_permessi())), 'candidatura approvata: ruolo animatore attivo');
+select pg_temp.verifica((select exists (select 1 from assegnazioni_ruolo a join ruoli r on r.id = a.ruolo_id
+  where a.profilo_id = auth.uid() and r.codice = 'animatore')), 'candidatura approvata: ruolo animatore attivo');
 select pg_temp.verifica((select count(*) = 0 from ragazzi_dati_sanitari), 'nuovo animatore: nessun dato sanitario');
 reset role;

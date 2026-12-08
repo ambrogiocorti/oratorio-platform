@@ -40,7 +40,7 @@ export function Candidatura() {
     setMsg(null)
     const riga = {
       edizione_id: dati!.edizione!.id, profilo_id: profilo!.id, nome: c.nome?.trim(), cognome: c.cognome?.trim(), data_nascita: c.data_nascita,
-      telefono: c.telefono?.trim(), scuola_classe: c.scuola_classe?.trim() || null, settimane: c.settimane ?? [], competenze: c.competenze?.trim() || null,
+      telefono: c.telefono?.trim(), settimane: c.settimane ?? [], competenze: c.competenze?.trim() || null,
       esperienze: c.esperienze?.trim() || null, taglia_maglietta: c.taglia_maglietta || null, genitore_nome: c.genitore_nome?.trim() || null,
       genitore_telefono: c.genitore_telefono?.trim() || null, autorizzazione_genitore: c.autorizzazione_genitore ?? false,
     }
@@ -71,7 +71,6 @@ export function Candidatura() {
             <Campo id="ac" etichetta="Cognome" required value={c.cognome ?? ''} onChange={(e) => setC({ ...c, cognome: e.target.value })} />
             <Campo id="ad" etichetta="Data di nascita" type="date" required max={oggiISO()} value={c.data_nascita ?? ''} onChange={(e) => setC({ ...c, data_nascita: e.target.value })} />
             <Campo id="at" etichetta="Telefono" type="tel" required value={c.telefono ?? ''} onChange={(e) => setC({ ...c, telefono: e.target.value })} />
-            <Campo id="as" etichetta="Scuola e classe" placeholder="es. 3ª liceo scientifico" value={c.scuola_classe ?? ''} onChange={(e) => setC({ ...c, scuola_classe: e.target.value })} />
             <Selezione id="atg" etichetta="Taglia maglietta" vuota="—" value={c.taglia_maglietta ?? ''} opzioni={TAGLIE.slice(5).map((t) => ({ valore: t, etichetta: t }))} onChange={(e) => setC({ ...c, taglia_maglietta: e.target.value })} />
             <div className="sm:col-span-2">
               <div className="mb-2 text-sm font-medium text-ink-2">Settimane in cui ci sei</div>
@@ -135,8 +134,8 @@ export function Animatori() {
 
   function esporta() {
     scaricaCSV(`animatori-${oggiISO()}.csv`, aCSV(
-      ['Cognome', 'Nome', 'Età', 'Telefono', 'Scuola', 'Taglia', 'Stato', ...dati!.settimane.map((s) => s.nome), 'Competenze'],
-      dati!.candidature.map((c) => [c.cognome, c.nome, eta(c.data_nascita), c.telefono, c.scuola_classe, c.taglia_maglietta, c.stato,
+      ['Cognome', 'Nome', 'Età', 'Telefono', 'Taglia', 'Stato', ...dati!.settimane.map((s) => s.nome), 'Competenze'],
+      dati!.candidature.map((c) => [c.cognome, c.nome, eta(c.data_nascita), c.telefono, c.taglia_maglietta, c.stato,
         ...dati!.settimane.map((s) => c.settimane.includes(s.id)), c.competenze]),
     ))
   }
@@ -176,7 +175,7 @@ export function Animatori() {
           <tbody>
             {lista.map((c) => (
               <tr key={c.id} className="cursor-pointer hover:bg-surface-2" onClick={() => setAperta(c)}>
-                <td><div className="font-semibold">{c.cognome} {c.nome}</div><div className="text-xs text-ink-3">{c.scuola_classe}</div></td>
+                <td><div className="font-semibold">{c.cognome} {c.nome}</div></td>
                 <td>{eta(c.data_nascita)}{eta(c.data_nascita) < 18 && <span className="ml-1 text-xs text-ink-3">(min.)</span>}</td>
                 <td><div className="flex gap-1">{dati.settimane.map((s) => (
                   <span key={s.id} className={`grid h-6 w-6 place-items-center rounded text-[11px] font-bold ${c.settimane.includes(s.id) ? 'bg-brand text-white' : 'bg-surface-2 text-ink-3'}`}>{s.numero}</span>
@@ -192,7 +191,6 @@ export function Animatori() {
         {aperta && (
           <div className="flex flex-col gap-3 text-sm">
             <div><b>Età:</b> {eta(aperta.data_nascita)} anni · <b>Telefono:</b> <a className="text-brand-ink" href={`tel:${aperta.telefono}`}>{aperta.telefono}</a></div>
-            {aperta.scuola_classe && <div><b>Scuola:</b> {aperta.scuola_classe}</div>}
             <div><b>Settimane:</b> {dati.settimane.filter((s) => aperta.settimane.includes(s.id)).map((s) => s.nome).join(', ') || '—'}</div>
             {aperta.competenze && <div><b>Competenze:</b> {aperta.competenze}</div>}
             {aperta.esperienze && <div><b>Esperienze:</b> {aperta.esperienze}</div>}

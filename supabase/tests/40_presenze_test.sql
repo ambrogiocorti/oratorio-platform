@@ -40,19 +40,27 @@ select pg_temp.verifica((select t.nome = 'Apache' from tribu_ragazzi tr join tri
 select pg_temp.deve_fallire(format($q$insert into presenze (ragazzo_id) values (%L)$q$, :'luca'), 'genitore: non registra presenze');
 reset role;
 
--- ---------- animatore: ingresso e uscita anticipata ----------
+-- ---------- animatore e capo tribù: niente presenze (le prende la segreteria all'ingresso) ----------
 select pg_temp.come('00000000-0000-0000-0000-0000000000b1');
-select pg_temp.verifica((select id = :'luca'::uuid from ragazzi where codice_tessera = '04A1B2C3'), 'animatore: trova il ragazzo dalla tessera');
-select pg_temp.verifica((select count(*) = 0 from contatti), 'animatore: niente telefoni dei genitori');
+select pg_temp.deve_fallire(format($q$insert into presenze (ragazzo_id) values (%L)$q$, :'luca'), 'animatore: non registra presenze');
+reset role;
+
+-- ---------- ingresso: ingresso e uscita anticipata ----------
+insert into auth.users (id, email) values ('00000000-0000-0000-0000-0000000000e1', 'ingresso@test.it');
+select private.nomina_ruolo('ingresso@test.it', 'ingresso');
+select pg_temp.come('00000000-0000-0000-0000-0000000000e1');
+select pg_temp.verifica((select id = :'luca'::uuid from ragazzi where codice_tessera = '04A1B2C3'), 'ingresso: trova il ragazzo dalla tessera');
+select pg_temp.verifica((select count(*) = 0 from contatti), 'ingresso: niente telefoni dei genitori');
+select pg_temp.verifica((select count(*) = 0 from ragazzi_dati_sanitari), 'ingresso: nessun dato sanitario');
 insert into presenze (ragazzo_id) values (:'luca') returning id as pres \gset
 select pg_temp.deve_fallire(format($q$insert into presenze (ragazzo_id) values (%L)$q$, :'luca'), 'doppio ingresso nello stesso giorno: rifiutato');
 select pg_temp.deve_fallire(format($q$update presenze set uscita_anticipata_at = now() where id = %L$q$, :'pres'),
   'uscita anticipata senza indicare chi ritira: rifiutata');
-select pg_temp.verifica((select count(*) >= 1 from delegati_ritiro(:'luca')), 'animatore: vede chi può ritirare (solo nomi)');
+select pg_temp.verifica((select count(*) >= 1 from delegati_ritiro(:'luca')), 'ingresso: vede chi può ritirare (solo nomi)');
 update presenze set uscita_anticipata_at = now(), ritirato_da = 'Laura Rossi (madre)' where id = :'pres';
-select pg_temp.verifica((select uscita_registrata_da = '00000000-0000-0000-0000-0000000000b1'::uuid from presenze where id = :'pres'),
+select pg_temp.verifica((select uscita_registrata_da = '00000000-0000-0000-0000-0000000000e1'::uuid from presenze where id = :'pres'),
   'uscita anticipata registrata con autore');
-select pg_temp.verifica((select count(*) = 0 from pasti_del_giorno()), 'animatore: non vede i pasti');
+select pg_temp.verifica((select count(*) = 0 from pasti_del_giorno()), 'ingresso: non vede i pasti');
 reset role;
 
 -- ---------- cuoco: pasti e solo allergie ----------
