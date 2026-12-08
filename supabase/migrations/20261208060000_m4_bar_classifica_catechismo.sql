@@ -238,6 +238,17 @@ create policy punteggi_upd on public.punteggi for update to authenticated
 create policy punteggi_del on public.punteggi for delete to authenticated
   using ((select private.e_capo_fascia_di(private.fascia_di_tribu(tribu_id))));
 
+-- nomi di chi ha inserito i punti (solo nome e cognome, solo per i capi fascia)
+create or replace function public.autori_punteggi()
+returns table (id uuid, nome text, cognome text)
+language sql stable security definer set search_path = '' as $$
+  select p.id, p.nome, p.cognome from public.profili p
+  where p.oratorio_id = private.mio_oratorio() and private.ha_permesso('classifica.gestisci')
+    and exists (select 1 from public.punteggi x where x.inserito_da = p.id);
+$$;
+revoke all on function public.autori_punteggi() from public, anon;
+grant execute on function public.autori_punteggi() to authenticated;
+
 -- aggiornamento in tempo reale (solo dove esiste la pubblicazione di Supabase)
 do $$ begin
   if exists (select 1 from pg_publication where pubname = 'supabase_realtime') then

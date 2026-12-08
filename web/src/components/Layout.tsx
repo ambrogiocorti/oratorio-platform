@@ -30,7 +30,7 @@ function Voce({ v, onClick, piccola }: { v: VoceMenu; onClick?: () => void; picc
   return (
     <NavLink
       to={v.percorso}
-      end={v.percorso === '/'}
+      end
       onClick={onClick}
       className={({ isActive }) =>
         `flex items-center gap-3 rounded-lg px-3 ${piccola ? 'py-1.5 text-sm' : 'py-2 text-[15px]'} font-medium whitespace-nowrap transition ${

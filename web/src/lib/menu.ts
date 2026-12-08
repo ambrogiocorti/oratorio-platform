@@ -1,12 +1,14 @@
 import type { Permesso } from './permessi'
 import { puo } from './permessi'
 
-export type Gruppo = 'famiglia' | 'iscrizioni' | 'giornata' | 'staff' | 'impostazioni'
+export type Gruppo = 'famiglia' | 'iscrizioni' | 'giornata' | 'bar' | 'catechismo' | 'staff' | 'impostazioni'
 
 export const GRUPPI: { id: Gruppo; etichetta: string; icona: string }[] = [
   { id: 'famiglia', etichetta: 'La mia famiglia', icona: 'users' },
   { id: 'iscrizioni', etichetta: 'Iscrizioni', icona: 'clipboard' },
   { id: 'giornata', etichetta: 'Giornata', icona: 'sun' },
+  { id: 'bar', etichetta: 'Bar', icona: 'coffee' },
+  { id: 'catechismo', etichetta: 'Catechismo', icona: 'book' },
   { id: 'staff', etichetta: 'Staff', icona: 'badge' },
   { id: 'impostazioni', etichetta: 'Impostazioni', icona: 'settings' },
 ]
@@ -32,6 +34,8 @@ export const MENU: VoceMenu[] = [
   // famiglie
   { percorso: '/famiglia', gruppo: 'famiglia', etichetta: 'Figli e contatti', icona: 'users', soloFamiglia: true },
   { percorso: '/iscrizione', gruppo: 'famiglia', etichetta: 'Oratorio estivo', icona: 'sun', soloFamiglia: true },
+  { percorso: '/catechismo-famiglia', gruppo: 'famiglia', etichetta: 'Catechismo ed eventi', icona: 'book', soloFamiglia: true },
+  { percorso: '/bar-famiglia', gruppo: 'famiglia', etichetta: 'Credito bar', icona: 'coffee', soloFamiglia: true },
   { percorso: '/candidatura', gruppo: 'famiglia', etichetta: 'Fai l’animatore', icona: 'hand', nascostaAlloStaff: true },
   // segreteria
   { percorso: '/iscrizioni', gruppo: 'iscrizioni', etichetta: 'Iscritti', icona: 'clipboard', permessi: ['iscrizioni.gestisci', 'pagamenti.gestisci'] },
@@ -41,6 +45,16 @@ export const MENU: VoceMenu[] = [
   { percorso: '/presenze', gruppo: 'giornata', etichetta: 'Ingresso', icona: 'scan', permessi: ['presenze.registra'] },
   { percorso: '/elenchi', gruppo: 'giornata', etichetta: 'Gite, piscina, piedibus', icona: 'list', permessi: ['presenze.registra', 'tribu.gestisci'] },
   { percorso: '/pasti', gruppo: 'giornata', etichetta: 'Pasti', icona: 'utensils', permessi: ['pasti.leggi'] },
+  // la classifica la vedono solo i capi fascia (unici con classifica.gestisci)
+  { percorso: '/classifica', gruppo: 'giornata', etichetta: 'Classifica', icona: 'trophy', permessi: ['classifica.gestisci'] },
+  // bar
+  { percorso: '/bar', gruppo: 'bar', etichetta: 'Cassa', icona: 'coffee', permessi: ['bar.cassa', 'bar.gestisci'] },
+  { percorso: '/bar/ricariche', gruppo: 'bar', etichetta: 'Ricariche', icona: 'euro', permessi: ['pagamenti.gestisci', 'bar.gestisci'] },
+  { percorso: '/bar/listino', gruppo: 'bar', etichetta: 'Listino e vendite', icona: 'list', permessi: ['bar.gestisci'] },
+  // catechismo
+  { percorso: '/mio-gruppo', gruppo: 'catechismo', etichetta: 'Il mio gruppo', icona: 'users', permessi: ['catechismo.gruppo'] },
+  { percorso: '/catechismo', gruppo: 'catechismo', etichetta: 'Gruppi e iscritti', icona: 'book', permessi: ['catechismo.gestisci'] },
+  { percorso: '/eventi', gruppo: 'catechismo', etichetta: 'Eventi e ritiri', icona: 'calendar', permessi: ['catechismo.gestisci'] },
   // animatori e organizzazione
   { percorso: '/tribu', gruppo: 'staff', etichetta: 'Tribù', icona: 'flag', permessi: ['tribu.gestisci'] },
   { percorso: '/incarichi', gruppo: 'staff', etichetta: 'Incarichi settimanali', icona: 'calendar', permessi: ['ruoli.gestisci'] },

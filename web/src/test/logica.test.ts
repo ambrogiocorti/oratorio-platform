@@ -182,3 +182,29 @@ describe('incarichi da CSV', () => {
     expect(di_nuovo[0].doppione).toBe(true)
   })
 })
+
+import { classificaPer } from '../lib/punteggi'
+import type { Punteggio, Tribu } from '../lib/tipi'
+
+describe('classifica', () => {
+  const tribu = [
+    { id: 'a', fascia_id: 'f1', squadra: 'rossi', nome: 'Apache', sesso: null },
+    { id: 'b', fascia_id: 'f1', squadra: 'blu', nome: 'Sioux', sesso: null },
+    { id: 'c', fascia_id: 'f2', squadra: 'rossi', nome: 'Inca', sesso: 'M' },
+  ] as Tribu[]
+  const p = (tribu_id: string, punti: number, data: string) => ({ tribu_id, punti, data }) as Punteggio
+  const punteggi = [p('a', 100, '2027-06-14'), p('b', 80, '2027-06-14'), p('c', 50, '2027-06-15'), p('b', -20, '2027-06-21')]
+  const sett = { data_inizio: '2027-06-14', data_fine: '2027-06-18' }
+
+  it('generale: somma le tribù della stessa squadra in tutte le fasce', () => {
+    const r = classificaPer(punteggi, tribu, { periodo: 'tutto', oggi: '2027-06-21', fascia: null })
+    expect(r[0]).toMatchObject({ chiave: 'rossi', punti: 150 })
+    expect(r.find((x) => x.chiave === 'blu')?.punti).toBe(60)
+    expect(r).toHaveLength(4)
+  })
+  it('per fascia, con filtro per giorno e per settimana', () => {
+    expect(classificaPer(punteggi, tribu, { periodo: 'oggi', oggi: '2027-06-21', fascia: 'f1' }).map((x) => x.punti)).toEqual([0, -20])
+    expect(classificaPer(punteggi, tribu, { periodo: 'settimana', oggi: '2027-06-15', settimana: sett, fascia: 'f1' }).map((x) => x.nome)).toEqual(['Apache', 'Sioux'])
+    expect(classificaPer(punteggi, tribu, { periodo: 'tutto', oggi: '', fascia: 'f2' })[0].nome).toBe('Inca (M)')
+  })
+})

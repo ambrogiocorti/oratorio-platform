@@ -71,6 +71,7 @@ select pg_temp.deve_fallire(format($q$insert into punteggi (tribu_id, punti, not
 reset role;
 select pg_temp.come('00000000-0000-0000-0000-0000000000f1');
 select pg_temp.verifica((select count(*) = 0 from punteggi), 'genitore: non vede la classifica');
+select pg_temp.verifica((select count(*) = 0 from autori_punteggi()), 'genitore: nessun autore');
 reset role;
 -- un capo fascia di un'altra fascia non può dare punti a questa tribù
 insert into auth.users (id, email) values ('00000000-0000-0000-0000-0000000000c2', 'capof2@test.it');
@@ -78,6 +79,7 @@ insert into assegnazioni_ruolo (profilo_id, ruolo_id, fascia_id)
   select '00000000-0000-0000-0000-0000000000c2', r.id, f.id from ruoli r, fasce f where r.codice = 'capo_fascia' and f.nome = 'Medie';
 select pg_temp.come('00000000-0000-0000-0000-0000000000c2');
 select pg_temp.verifica((select count(*) = 2 from punteggi), 'capo fascia: vede la classifica');
+select pg_temp.verifica((select count(*) = 1 from autori_punteggi()), 'capo fascia: vede chi ha inserito i punti (solo il nome)');
 select pg_temp.deve_fallire(format($q$insert into punteggi (tribu_id, punti, nota) values (%L, 10, 'x')$q$, :'tr'), 'capo fascia di un''altra fascia: niente punti');
 reset role;
 

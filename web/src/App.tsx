@@ -23,6 +23,9 @@ import { Segreteria } from './pages/Segreteria'
 import { Ricevuta, Tessere } from './pages/Stampe'
 import { Pagamenti } from './pages/Pagamenti'
 import { Tribu } from './pages/Tribu'
+import { BarCassa, BarFamiglia, BarListino, BarRicariche } from './pages/Bar'
+import { Classifica } from './pages/Classifica'
+import { CatechismoFamiglia, CatechismoGruppi, Eventi, MioGruppo } from './pages/Catechismo'
 
 const PAGINE: Record<string, () => React.JSX.Element | null> = {
   '/famiglia': Famiglia,
@@ -40,6 +43,15 @@ const PAGINE: Record<string, () => React.JSX.Element | null> = {
   '/candidatura': Candidatura,
   '/ruoli': Ruoli,
   '/impostazioni': Impostazioni,
+  '/classifica': Classifica,
+  '/bar': BarCassa,
+  '/bar/ricariche': BarRicariche,
+  '/bar/listino': BarListino,
+  '/bar-famiglia': BarFamiglia,
+  '/catechismo': CatechismoGruppi,
+  '/eventi': Eventi,
+  '/mio-gruppo': MioGruppo,
+  '/catechismo-famiglia': CatechismoFamiglia,
 }
 
 function Rotte() {
