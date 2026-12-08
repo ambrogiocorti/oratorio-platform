@@ -27,10 +27,12 @@ Per ora un solo oratorio; il modello dati prevede comunque un `oratorio_id` su o
 | **Don** | Tutto tranne la classifica (riservata ai capi fascia). Configura anno, settimane, prezzi, tribù, regole. Vede dati sanitari. |
 | **Coordinatori** | Configurano tribù, assegnazioni, ruoli animatori. Non vedono dati sanitari. |
 | **Segreteria** | Conferma iscrizioni, incassi, ricevute, magliette, gruppi di catechismo. Vede dati sanitari. |
-| **Animatori** | Vedono la propria tribù della settimana (solo nome, foto, fascia; niente dati sanitari). Molti sono minorenni. |
-| **Ruoli personalizzati** | Creati da don/coordinatori: capo tribù, capo fascia, responsabile laboratorio, ecc., con permessi configurabili. |
+| **Animatori** | Vedono il proprio calendario (settimane, tribù, incarico) e la propria tribù (solo nome e fascia; niente dati sanitari). Non registrano le presenze. Molti sono minorenni. |
+| **Ingresso** | Aiuta la segreteria al cancello: registra ingressi e uscite anticipate, senza dati riservati. |
+| **Volontari adulti** | Cucina, bar, pulizie, assistenza, ecc.: si candidano e ricevono i turni. |
+| **Ruoli personalizzati** | Creati da don/coordinatori: capo tribù, capo fascia, responsabile laboratorio, ecc., con permessi configurabili. Capi tribù e capi fascia sono animatori che cambiano ogni settimana: gli incarichi si caricano anche da file CSV. |
 | **Baristi** | Cassa bar: lettura braccialetto, addebito. |
-| **Cuochi** | Numero pasti del giorno per fascia/sede, allergie alimentari (solo l'informazione necessaria al pasto). |
+| **Cuochi** | Numero pasti del giorno per fascia/sede, diete (senza glutine, vegetariana, in bianco) e allergie: solo l'informazione necessaria al pasto. |
 | **Catechisti** | Il proprio gruppo di catechismo, presenze, comunicazioni. |
 | **Genitori** | Account famiglia: figli, iscrizioni, pagamenti, credito bar, avvisi, calendario, documenti. |
 
@@ -49,10 +51,10 @@ Login: email + password oppure Google. Un account famiglia può avere più genit
 - **Piedibus**: attivabile settimana per settimana dal don, richiede autorizzazione del genitore.
 
 ### 4.2 Iscrizione online (genitori)
-1. Il genitore crea l'account famiglia e inserisce i figli: nome, cognome, data e luogo di nascita, classe, sesso, allergie/intolleranze, note sanitarie, note.
-2. Dati genitori: nomi, cognomi, telefoni, email; delegati al ritiro.
+1. Il genitore crea l'account famiglia e inserisce i figli: nome, cognome, data e luogo di nascita, classe (serve solo a scegliere la fascia), sesso, allergie/intolleranze, dieta (senza glutine, vegetariana), note sanitarie, note.
+2. Dati genitori: nomi, cognomi, telefoni, email. **Delegati al ritiro**: nome, cognome, data di nascita, telefono.
 3. Sceglie le settimane, mezza giornata, gite, piedibus.
-4. Accetta privacy, regolamento, liberatoria foto, autorizzazioni (uscita, piscina, gite, piedibus).
+4. Accetta privacy, regolamento, autorizzazioni (uscita, piscina, gite, piedibus). Niente foto sulla piattaforma.
 5. Riceve il riepilogo con l'importo calcolato (sconti inclusi). Nessuna preferenza su tribù o compagni.
 
 ### 4.3 Conferma in segreteria
@@ -67,9 +69,13 @@ Login: email + password oppure Google. Un account famiglia può avere più genit
 ### 4.5 Presenze
 - Ingresso con **braccialetto in silicone NFC o tessera con QR**.
 - Lettori: PC con lettore NFC USB (funziona come tastiera), tablet/telefono Android (Web NFC su Chrome), qualunque telefono via fotocamera per il QR. iPhone non supporta Web NFC nel browser: lì si usa il QR.
+- Le presenze le prende **la segreteria all'ingresso** (o chi ha il ruolo Ingresso), non gli animatori.
 - Registrata solo l'**uscita anticipata**, con chi ritira il ragazzo (delegato verificato).
 - Nessuna giustificazione delle assenze.
 - Liste giornaliere per fascia/tribù, conteggio pasti per i cuochi, lista piscina/gita.
+- **Pasti**: nessun menu sulla piattaforma. Diete: senza glutine, vegetariana, in bianco. Il pasto **in bianco** il genitore lo chiede giorno per giorno, entro un orario stabilito dal don.
+- Il programma della giornata non è sulla piattaforma: lo decidono la regia (animatori più grandi) e il don.
+- **Pulsante emergenza** per segreteria e don: dalla scheda del ragazzo, chiamata o messaggio immediato ai genitori e ai delegati.
 
 ### 4.6 Bar
 - Modalità scelta dal don: **credito prepagato** oppure **solo identificazione** (addebito a fine settimana).
@@ -81,9 +87,27 @@ Login: email + password oppure Google. Un account famiglia può avere più genit
 - Punti modificabili **solo dal capo fascia di quella settimana**; tracciabilità di chi inserisce.
 - Classifica **non pubblica**: la vedono **solo i capi fascia** (nemmeno don, coordinatori, animatori o genitori), che la comunicano a voce ai ragazzi.
 
-### 4.8 Animatori
-- Modulo di candidatura separato sulla piattaforma (dati, disponibilità settimane, competenze, taglia maglietta, autorizzazione dei genitori se minorenni).
+### 4.8 Animatori e volontari
+- Modulo di candidatura separato sulla piattaforma (dati, disponibilità settimane, competenze, taglia maglietta, autorizzazione dei genitori se minorenni). Niente dati sulla scuola.
 - Approvazione da don/coordinatori.
+- **Calendario personale**: per ogni settimana la tribù e l'incarico.
+- **Formazione**: incontri e materiali, con presenze; senza attestati.
+- **Note e valutazioni** sugli animatori: attivabili a scelta del don, visibili solo a chi le gestisce.
+- **Volontari adulti** (cucina, bar, pulizie, assistenza, ecc.): candidatura e turni.
+
+### 4.9 Comunicazioni
+- **Bacheca avvisi** per famiglie, animatori e volontari, filtrabile per fascia o settimana, con **conferma di lettura**.
+- Canali: **email**, **notifiche push** (app installata sul telefono), link al **canale WhatsApp** dell'oratorio, **Telegram** (bot gratuito) e **WhatsApp Business** sul numero fisso della segreteria. L'invio automatico su WhatsApp ha un costo per messaggio: per restare gratuiti la piattaforma prepara il testo e apre WhatsApp, l'invio lo fa la segreteria.
+- **Oggetti smarriti**, **sondaggi** e **feedback** delle famiglie a fine settimana.
+
+### 4.10 Moduli e firme
+- Don o segreteria decidono se i moduli (autorizzazioni, regolamento, privacy) si possono firmare **online**.
+- Se sì: firma online oppure su carta in segreteria, a scelta della famiglia. Se no: solo su carta.
+- In ogni caso alla famiglia arriva una **email con la copia dei documenti firmati**.
+
+### 4.11 Numeri e contabilità
+- **Cruscotto** per don e segreteria: iscritti per settimana e fascia, presenze, incassi, saldi aperti, pasti.
+- **Esportazione contabile** (incassi per metodo e periodo) e **attestazioni di pagamento** per bonus centri estivi INPS e detrazioni.
 
 ## 5. Catechismo
 - Gruppi per anno creati dalla segreteria, con uno o più catechisti.
@@ -114,6 +138,7 @@ Login: email + password oppure Google. Un account famiglia può avere più genit
 | Database, login, file, realtime | **Supabase** (già usato per OEClassifica) | Postgres con Row Level Security, login email/Google, storage, realtime |
 | Logica lato server | Supabase Edge Functions | Webhook di Stripe/Satispay, ricevute PDF, assegnazione automatica |
 | Email | Resend (piano gratuito) o SMTP della parrocchia | Supabase da solo invia pochissime email l'ora |
+| Notifiche | Web Push (PWA) e bot Telegram | Entrambi gratuiti, inviati da Edge Functions |
 | Backup e manutenzione | GitHub Actions | Dump notturno cifrato e "ping" per evitare la sospensione |
 
 ### Limiti del piano gratuito e come li gestiamo
@@ -121,7 +146,7 @@ Login: email + password oppure Google. Un account famiglia può avere più genit
 | Servizio | Limite gratuito | Rischio per noi | Contromisura |
 |---|---|---|---|
 | Supabase DB | 500 MB | Basso: 1000 ragazzi + presenze + bar stanno in poche decine di MB | Niente foto nel DB |
-| Supabase Storage | 1 GB | Medio se carichiamo foto e allegati | Immagini compresse, PDF leggeri, foto su Google Drive dell'oratorio |
+| Supabase Storage | 1 GB | Basso: niente foto, solo allegati e moduli firmati | PDF leggeri |
 | Supabase egress | 5 GB/mese (+5 GB in cache) | Basso | Paginazione, cache |
 | Supabase utenti attivi | 50.000/mese | Nessuno | — |
 | Supabase Realtime | 200 connessioni contemporanee | Basso: la classifica la vedono solo i capi fascia | Realtime riservato ai capi fascia |
@@ -132,16 +157,22 @@ Login: email + password oppure Google. Un account famiglia può avere più genit
 
 ## 9. Milestone (8 dicembre 2026 → 28 febbraio 2027)
 
-| # | Periodo | Contenuto |
-|---|---|---|
-| **M0** | 8 – 21 dic | Nome, repository, setup progetto, schema database, login, ruoli e permessi, design system chiaro/scuro |
-| **M1** | 22 dic – 11 gen | Configurazione anno (settimane, fasce, prezzi, sconti), account famiglia, iscrizione online completa |
-| **M2** | 12 – 25 gen | Segreteria: conferma, pagamenti manuali, ricevute PDF, blocco settimane, lista d'attesa, magliette; modulo animatori |
-| **M3** | 26 gen – 8 feb | Tribù e assegnazione (manuale + automatica), presenze NFC/QR, uscite anticipate, piscina/gite/piedibus, lista pasti |
-| **M4** | 9 – 22 feb | Bar con credito e limiti, classifica live integrata, catechismo (gruppi, eventi, avvisi, documenti) |
-| **M5** | 23 – 28 feb | Pagamenti online Stripe/Satispay, documenti GDPR, dati demo, rifinitura, prova con il don, presentazione |
+M0–M3 sono state completate in anticipo, l'8 dicembre. Il piano da M4 in poi tiene conto dei nuovi requisiti (§4.5–4.11).
 
-Rischi principali: tempi stretti per M4 (tre moduli insieme); se serve, il catechismo slitta a marzo senza toccare l'estivo, che è prioritario per giugno.
+| # | Periodo | Contenuto | Stato |
+|---|---|---|---|
+| **M0** | 8 dic | Repository, schema database, login, ruoli e permessi, design chiaro/scuro | ✅ fatto |
+| **M1** | 8 dic | Configurazione estate, account famiglia, iscrizione online | ✅ fatto |
+| **M2** | 8 dic | Segreteria: conferme, pagamenti, ricevute, tessere, blocco settimane, lista d'attesa, magliette; candidature animatori | ✅ fatto |
+| **M3** | 8 dic | Tribù (manuale + automatica), presenze NFC/QR all'ingresso, uscite anticipate, piscina/gite/piedibus, pasti; incarichi settimanali con CSV | ✅ fatto |
+| **M4** | 9 – 31 dic | Bar con credito e limiti, classifica live integrata (solo capi fascia), catechismo (gruppi, eventi, documenti) | |
+| **M5** | 1 – 15 gen | Comunicazioni: bacheca avvisi con conferma di lettura, email, notifiche push, Telegram, link WhatsApp; pulsante emergenza; diete e richiesta "in bianco" con orario limite; deleghe con data di nascita | |
+| **M6** | 16 – 31 gen | Moduli e firme online (attivabili dal don), email con copia firmata; cruscotto numeri; esportazione contabile e attestazioni per bonus INPS | |
+| **M7** | 1 – 15 feb | Animatori e volontari: calendario personale, formazione, note e valutazioni (a scelta del don), volontari adulti con turni; oggetti smarriti, sondaggi, feedback | |
+| **M8** | 16 – 28 feb | Pagamenti online Stripe/Satispay, documenti GDPR, dati demo, rifinitura, prova con il don, presentazione | |
+
+Tutto resta gratuito: email con il piano gratuito di Resend (circa 3.000 al mese e 100 al giorno, da riverificare quando si attiva), push e Telegram senza costi, WhatsApp solo con invio manuale.
+Rischio principale: M5 e M6 dipendono dall'invio di email. Con 1000 ragazzi il limite giornaliero non basta nei giorni di apertura delle iscrizioni, quindi gli avvisi di massa passano da push, Telegram e bacheca, e le email restano per ricevute e moduli firmati. In alternativa si usa l'SMTP della parrocchia.
 
 ## 10. Decisioni aperte
 1. Nome della piattaforma (e quindi del repository e del dominio).
@@ -149,3 +180,5 @@ Rischi principali: tempi stretti per M4 (tre moduli insieme); se serve, il catec
 3. Chi sostiene le commissioni di Stripe/Satispay.
 4. Titolare del trattamento e testo dell'informativa (con il don).
 5. Formato dei braccialetti: NFC, QR stampato, o entrambi.
+6. Orario limite per la richiesta del pasto in bianco (lo fissa il don).
+7. Se attivare note e valutazioni sugli animatori (scelta del don).
