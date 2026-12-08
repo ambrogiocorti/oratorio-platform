@@ -7,6 +7,7 @@ import { traduciErrore } from '../lib/errori'
 import { CLASSI, data, eta, nomeClasse, TAGLIE } from '../lib/formato'
 import { useSessione } from '../lib/sessione'
 import { supabase } from '../lib/supabase'
+import { SaldoEPagaOnline } from '../components/PagaOnline'
 import type { Contatto, DatiSanitari, Ragazzo } from '../lib/tipi'
 
 export function Famiglia() {
@@ -80,6 +81,7 @@ function MiaFamiglia({ famigliaId }: { famigliaId: string }) {
     <>
       <Titolo sotto="Genitori, delegati al ritiro e figli. Allergie e note sanitarie le vedono solo segreteria e don.">{dati.nome}</Titolo>
 
+      <SaldoEPagaOnline famigliaId={famigliaId!} />
       <section className="mb-8">
         <div className="mb-3 flex items-center justify-between">
           <h2 className="text-lg font-bold">Figli</h2>

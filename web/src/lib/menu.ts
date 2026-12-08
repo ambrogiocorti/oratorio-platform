@@ -79,6 +79,7 @@ export const MENU: VoceMenu[] = [
   // impostazioni
   { percorso: '/estate', gruppo: 'impostazioni', etichetta: 'Settimane e prezzi', icona: 'sun', permessi: ['configurazione.gestisci'] },
   { percorso: '/ruoli', gruppo: 'impostazioni', etichetta: 'Ruoli e permessi', icona: 'shield', permessi: ['ruoli.gestisci'] },
+  { percorso: '/richieste-privacy', gruppo: 'impostazioni', etichetta: 'Richieste privacy', icona: 'shield', permessi: ['privacy.gestisci'] },
   { percorso: '/impostazioni', gruppo: 'impostazioni', etichetta: 'Oratorio e colori', icona: 'settings', permessi: ['configurazione.gestisci'] },
 ]
 

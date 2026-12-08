@@ -174,7 +174,7 @@ export function Accesso() {
           </div>
         </div>
         <p className="text-center text-xs text-ink-3">
-          I dati sono trattati dalla parrocchia secondo l’informativa privacy.
+          I dati sono trattati dalla parrocchia secondo l’<a className="underline" href={`${import.meta.env.BASE_URL}privacy`}>informativa privacy</a>.
         </p>
       </div>
     </div>
