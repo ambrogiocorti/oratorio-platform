@@ -7,6 +7,7 @@ import { traduciErrore } from '../lib/errori'
 import { caricaEstate } from '../lib/estate'
 import { data, eta, oggiISO, periodo, TAGLIE } from '../lib/formato'
 import { useSessione } from '../lib/sessione'
+import { annoNascitaMassimoAnimatore, puoFareAnimatore } from '../lib/staff'
 import { supabase } from '../lib/supabase'
 import type { Candidatura as TCandidatura } from '../lib/tipi'
 
@@ -33,6 +34,7 @@ export function Candidatura() {
   if (!dati?.edizione || dati.edizione.stato === 'bozza') return <Vuoto titolo="Le candidature non sono ancora aperte" />
 
   const minorenne = c.data_nascita ? eta(c.data_nascita) < 18 : false
+  const troppoGiovane = !!c.data_nascita && !puoFareAnimatore(c.data_nascita, dati.edizione.anno)
   const bloccata = dati.mia && dati.mia.stato !== 'inviata'
 
   async function invia(e: FormEvent) {
@@ -64,6 +66,11 @@ export function Candidatura() {
           </Avviso>
         </div>
       )}
+      {!dati.mia && (
+        <div className="mb-4">
+          <Avviso>Possono fare gli animatori i ragazzi dalla 1ª superiore in su (nati nel {annoNascitaMassimoAnimatore(dati.edizione.anno)} o prima).</Avviso>
+        </div>
+      )}
       <Scheda>
         <form onSubmit={invia} className="grid gap-4 sm:grid-cols-2">
           <fieldset disabled={!!bloccata} className="contents">
@@ -83,7 +90,12 @@ export function Candidatura() {
             </div>
             <AreaTesto id="acm" etichetta="Cosa sai fare?" className="sm:col-span-2" placeholder="Sport, musica, teatro, lavoretti, primo soccorso…" value={c.competenze ?? ''} onChange={(e) => setC({ ...c, competenze: e.target.value })} />
             <AreaTesto id="aes" etichetta="Esperienze precedenti" className="sm:col-span-2" value={c.esperienze ?? ''} onChange={(e) => setC({ ...c, esperienze: e.target.value })} />
-            {minorenne && (
+            {troppoGiovane && (
+              <div className="sm:col-span-2">
+                <Avviso tipo="errore">Per fare l’animatore devi frequentare almeno la 1ª superiore. Ti aspettiamo nei prossimi anni!</Avviso>
+              </div>
+            )}
+            {minorenne && !troppoGiovane && (
               <div className="rounded-xl border border-line bg-surface-2/60 p-4 sm:col-span-2">
                 <div className="mb-3 font-semibold">Sei minorenne: serve l’autorizzazione di un genitore</div>
                 <div className="grid gap-4 sm:grid-cols-2">
@@ -97,7 +109,7 @@ export function Candidatura() {
             )}
           </fieldset>
           {msg && <div className="sm:col-span-2"><Avviso tipo={msg.tipo}>{msg.testo}</Avviso></div>}
-          {!bloccata && <div className="sm:col-span-2"><Bottone type="submit" disabled={(c.settimane ?? []).length === 0}>{dati.mia ? 'Aggiorna candidatura' : 'Invia candidatura'}</Bottone></div>}
+          {!bloccata && <div className="sm:col-span-2"><Bottone type="submit" disabled={(c.settimane ?? []).length === 0 || troppoGiovane}>{dati.mia ? 'Aggiorna candidatura' : 'Invia candidatura'}</Bottone></div>}
         </form>
       </Scheda>
     </div>
