@@ -28,6 +28,8 @@ export type VoceMenu = {
   inArrivo?: string
   /** non mostrata a chi ha già un ruolo nello staff (es. candidatura animatori) */
   nascostaAlloStaff?: boolean
+  /** nascosta agli account dei genitori (es. "Fai l'animatore", per i ragazzi dalla 1ª superiore) */
+  nascostaAlleFamiglie?: boolean
   /** solo per chi ha un ruolo nello staff */
   soloStaff?: boolean
 }
@@ -42,7 +44,7 @@ export const MENU: VoceMenu[] = [
   { percorso: '/pasto-bianco', gruppo: 'famiglia', etichetta: 'Pasto in bianco', icona: 'soup', soloFamiglia: true },
   { percorso: '/catechismo-famiglia', gruppo: 'famiglia', etichetta: 'Catechismo ed eventi', icona: 'book', soloFamiglia: true },
   { percorso: '/bar-famiglia', gruppo: 'famiglia', etichetta: 'Credito bar', icona: 'coffee', soloFamiglia: true },
-  { percorso: '/candidatura', gruppo: 'famiglia', etichetta: 'Fai l’animatore', icona: 'hand', nascostaAlloStaff: true },
+  { percorso: '/candidatura', gruppo: 'famiglia', etichetta: 'Fai l’animatore', icona: 'hand', nascostaAlloStaff: true, nascostaAlleFamiglie: true },
   // per tutti
   { percorso: '/smarriti', gruppo: 'comunita', etichetta: 'Oggetti smarriti', icona: 'search' },
   { percorso: '/sondaggi', gruppo: 'comunita', etichetta: 'Sondaggi', icona: 'chart' },
@@ -84,7 +86,7 @@ export const MENU: VoceMenu[] = [
 ]
 
 export function vociVisibili(miei: ReadonlySet<string>, haFamiglia: boolean): VoceMenu[] {
-  return MENU.filter((v) => puo(miei, v.permessi) && (!v.soloFamiglia || haFamiglia) && !(v.nascostaAlloStaff && miei.size > 0) && !(v.soloStaff && miei.size === 0))
+  return MENU.filter((v) => puo(miei, v.permessi) && (!v.soloFamiglia || haFamiglia) && !(v.nascostaAlloStaff && miei.size > 0) && !(v.nascostaAlleFamiglie && haFamiglia) && !(v.soloStaff && miei.size === 0))
 }
 
 /** Voci visibili raggruppate per sezione, nell'ordine dei GRUPPI (gruppi vuoti esclusi). */

@@ -39,3 +39,11 @@ export const FEEDBACK_SETTIMANA: Domanda[] = [
   { id: 'piaciuto', testo: 'Cosa è piaciuto di più?', tipo: 'testo' },
   { id: 'migliorare', testo: 'Cosa possiamo migliorare?', tipo: 'testo' },
 ]
+
+/** "Fai l'animatore" è per chi frequenta almeno la 1ª superiore: per l'estate dell'anno A, nati entro l'anno A-15. */
+export function annoNascitaMassimoAnimatore(annoEstate: number) {
+  return annoEstate - 15
+}
+export function puoFareAnimatore(dataNascita: string, annoEstate: number) {
+  return Number(dataNascita.slice(0, 4)) <= annoNascitaMassimoAnimatore(annoEstate)
+}

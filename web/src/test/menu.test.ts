@@ -10,8 +10,8 @@ describe('menu per ruolo', () => {
   it('un utente senza famiglia vede la home e la candidatura animatori', () => {
     expect(percorsi([])).toEqual(['/', '/bacheca', '/candidatura'])
   })
-  it('un genitore con famiglia vede famiglia e iscrizione ma nulla dello staff', () => {
-    expect(percorsi([], true)).toEqual(['/', '/bacheca', '/famiglia', '/iscrizione', '/moduli-famiglia', '/pasto-bianco', '/catechismo-famiglia', '/bar-famiglia', '/candidatura'])
+  it('un genitore con famiglia vede famiglia e iscrizione, non la candidatura animatori né lo staff', () => {
+    expect(percorsi([], true)).toEqual(['/', '/bacheca', '/famiglia', '/iscrizione', '/moduli-famiglia', '/pasto-bianco', '/catechismo-famiglia', '/bar-famiglia'])
   })
   it('chi è già nello staff non vede la candidatura', () => {
     expect(percorsi(['presenze.registra'])).toEqual(['/', '/bacheca', '/presenze', '/elenchi'])

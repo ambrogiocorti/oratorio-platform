@@ -312,3 +312,19 @@ describe('moduli stile Google Forms', () => {
     for (const m of MODELLI_MODULO) for (const c of m.campi) expect(c.etichetta.length).toBeGreaterThan(0)
   })
 })
+
+import { puoFareAnimatore } from '../lib/staff'
+import { vociVisibili } from '../lib/menu'
+
+describe('fai l’animatore', () => {
+  it('solo dalla 1ª superiore in su', () => {
+    expect(puoFareAnimatore('2012-12-31', 2027)).toBe(true)
+    expect(puoFareAnimatore('2013-01-01', 2027)).toBe(false)
+  })
+  it('la voce non compare ai genitori né allo staff', () => {
+    const ha = (miei: string[], fam: boolean) => vociVisibili(new Set(miei), fam).some((v) => v.percorso === '/candidatura')
+    expect(ha([], false)).toBe(true)
+    expect(ha([], true)).toBe(false)
+    expect(ha(['bar.cassa'], false)).toBe(false)
+  })
+})

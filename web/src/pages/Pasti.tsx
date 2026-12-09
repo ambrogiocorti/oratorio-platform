@@ -2,26 +2,29 @@ import { Printer } from 'lucide-react'
 import { useState } from 'react'
 import { Avviso, Bottone, Caricamento, Campo, Etichetta, Statistica, Tabella, Titolo, Vuoto } from '../components/ui'
 import { ok, useCarica } from '../lib/dati'
-import { data, oggiISO } from '../lib/formato'
+import { COLORI_SQUADRE, data, oggiISO } from '../lib/formato'
 import { supabase } from '../lib/supabase'
 
 type RigaPasti = { fascia: string; pranzo: string; iscritti: number; presenti: number; mezza_giornata: number; senza_glutine: number; vegetariani: number; in_bianco: number }
+type RigaTribu = Omit<RigaPasti, 'fascia'> & { fascia: string; tribu: string; squadra: string | null }
 type Esigenza = {
   nome: string; cognome: string; fascia: string; allergie: string | null; intolleranze: string | null
-  senza_glutine: boolean; vegetariana: boolean; in_bianco: boolean; presente: boolean
+  senza_glutine: boolean; vegetariana: boolean; in_bianco: boolean; presente: boolean; tribu: string | null
 }
 
 const PRANZO: Record<string, string> = { pasta: 'Pasta in oratorio', sacco: 'Pranzo al sacco', nessuno: 'Nessun pranzo' }
 
 async function carica(giorno: string) {
-  const [p, e] = await Promise.all([
+  const [p, t, e] = await Promise.all([
     supabase!.rpc('pasti_del_giorno', { p_data: giorno }),
+    supabase!.rpc('pasti_per_tribu', { p_data: giorno }),
     supabase!.rpc('esigenze_alimentari', { p_data: giorno }),
   ])
-  return { pasti: (ok(p) as RigaPasti[]).map((r) => ({
+  const numeri = <T extends RigaPasti>(r: T): T => ({
     ...r, iscritti: Number(r.iscritti), presenti: Number(r.presenti), mezza_giornata: Number(r.mezza_giornata),
     senza_glutine: Number(r.senza_glutine), vegetariani: Number(r.vegetariani), in_bianco: Number(r.in_bianco),
-  })), esigenze: ok(e) as Esigenza[] }
+  })
+  return { pasti: (ok(p) as RigaPasti[]).map(numeri), tribu: (ok(t) as RigaTribu[]).map(numeri), esigenze: ok(e) as Esigenza[] }
 }
 
 /** Pasti da preparare: chi resta a pranzo = iscritti a giornata intera (presenti, se l'appello è già fatto). */
@@ -83,19 +86,58 @@ export function Pasti() {
             </tbody>
           </Tabella>
 
+          <h2 className="mt-8 mb-1 text-lg font-bold">Per tribù</h2>
+          <p className="mb-3 text-sm text-ink-3">Quante porzioni preparare per ogni tribù, con le diete da tenere a parte.</p>
+          <div className="grid gap-4 lg:grid-cols-2">
+            {conPasta.map((f) => {
+              const righe = dati.tribu.filter((t) => t.fascia === f.fascia)
+              return (
+                <div key={f.fascia} className="break-inside-avoid">
+                  <div className="mb-1 flex items-baseline justify-between">
+                    <h3 className="font-semibold">{f.fascia}</h3>
+                    <span className="text-sm text-ink-3">{daPreparare(f)} porzioni</span>
+                  </div>
+                  <Tabella>
+                    <thead><tr><th>Tribù</th><th className="text-right">Porzioni</th><th className="text-right">Senza glutine</th><th className="text-right">Veg.</th><th className="text-right">Bianco</th></tr></thead>
+                    <tbody>
+                      {righe.map((t) => (
+                        <tr key={t.tribu}>
+                          <td className="font-semibold">
+                            <span className="inline-flex items-center gap-2">
+                              {t.squadra && <span className="h-3 w-3 rounded-full" style={{ background: COLORI_SQUADRE[t.squadra]?.colore }} />}
+                              {t.tribu}
+                            </span>
+                          </td>
+                          <td className="text-right text-lg font-bold tabular-nums">{daPreparare(t)}</td>
+                          <td className="text-right tabular-nums">{t.senza_glutine || '—'}</td>
+                          <td className="text-right tabular-nums">{t.vegetariani || '—'}</td>
+                          <td className="text-right tabular-nums">{t.in_bianco || '—'}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </Tabella>
+                </div>
+              )
+            })}
+          </div>
+          {dati.tribu.some((t) => t.tribu === 'Senza tribù') && (
+            <p className="mt-2 text-xs text-ink-3">"Senza tribù": ragazzi iscritti che non sono ancora stati assegnati a una tribù.</p>
+          )}
+
           <h2 className="mt-8 mb-2 text-lg font-bold">Allergie, intolleranze e diete</h2>
           {dati.esigenze.length === 0 ? (
             <Vuoto titolo="Nessuna esigenza alimentare segnalata" />
           ) : (
             <Tabella>
               <thead>
-                <tr><th>Ragazzo</th><th>Fascia</th><th>Dieta</th><th>Allergie</th><th>Intolleranze</th><th>Oggi</th></tr>
+                <tr><th>Ragazzo</th><th>Fascia</th><th>Tribù</th><th>Dieta</th><th>Allergie</th><th>Intolleranze</th><th>Oggi</th></tr>
               </thead>
               <tbody>
                 {dati.esigenze.map((e, n) => (
                   <tr key={n} className={appelloFatto && !e.presente ? 'opacity-50' : ''}>
                     <td className="font-semibold">{e.cognome} {e.nome}</td>
                     <td>{e.fascia}</td>
+                    <td>{e.tribu ?? '—'}</td>
                     <td>
                       <div className="flex flex-wrap gap-1">
                         {e.senza_glutine && <Etichetta tono="attesa">Senza glutine</Etichetta>}
